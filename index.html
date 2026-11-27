@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1033" />
+  <title>Maré Alta</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1033; touch-action: none; font-family: system-ui, sans-serif; }
+    #hud { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; padding: 10px 14px; color: #fff; font-size: 14px; pointer-events: none; text-shadow: 0 1px 3px #000a; display: flex; justify-content: space-between; }
+    #stick { position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0)); width: 130px; height: 130px; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff44; display: none; touch-action: none; }
+    #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: #ffffff88; }
+    @media (pointer: coarse) { #stick { display: block; } }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.5.0/dist/pixi.min.mjs",
+      "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm"
+  } }
+  </script>
+</head>
+<body>
+  <div id="hud"><span>Maré Alta</span><span id="hud-clock">--:--</span></div>
+  <div id="stick"><div id="knob"></div></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
