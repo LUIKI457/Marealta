@@ -197,3 +197,73 @@ kbd { min-width: 27px; padding: 5px 6px; border: 1px solid #fff4; border-radius:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Capa de arcade tropical: cores chapadas, contorno de tinta e botão com peso. */
+body:not(.playing) #hud,
+body:not(.playing) #hint,
+body:not(.playing) #chat,
+body:not(.playing) #speed,
+body:not(.playing) #actions,
+body:not(.playing) #stick { display: none !important; }
+.entry-screen {
+  background: radial-gradient(circle at 78% 19%, #fff17a 0 8%, transparent 8.4%),
+    linear-gradient(180deg, #42c9dc 0%, #258eb5 56%, #f38b65 100%);
+}
+.entry-screen::before {
+  background: radial-gradient(circle, #fff9 1px, transparent 1.7px) 0 0 / 15px 15px,
+    linear-gradient(90deg, #17436b 0%, #17436b99 42%, transparent 76%);
+  opacity: .42;
+}
+.entry-orbit { border: 3px solid #fff8; border-style: dashed; }
+.entry-card {
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  backdrop-filter: none; overflow: visible;
+}
+.entry-card h1 {
+  color: #fff4bd; font-weight: 1000; letter-spacing: -.075em;
+  -webkit-text-stroke: 2px #27304d;
+  text-shadow: 4px 5px 0 #e34d59, 7px 9px 0 #27304d, 0 12px 22px #16486a88;
+}
+.entry-card h1 em { color: #ffe36b; }
+.entry-lead { color: #fff8d6; font-weight: 900; text-shadow: 2px 3px 0 #17436b; }
+.entry-brand .brand-mark-large { border: 3px solid #29324e; box-shadow: 3px 4px 0 #29324e; }
+.eyebrow { color: #fff3a5; font-weight: 1000; text-shadow: 1px 2px 0 #27304d; }
+.play-now {
+  min-height: 64px; border: 3px solid #29324e; border-radius: 17px;
+  background: linear-gradient(180deg, #fff07b, #ff984f); color: #342a43;
+  box-shadow: 0 7px 0 #29324e, 0 11px 0 #df5154, inset 0 2px #fffbd4;
+  font-weight: 1000; transform: rotate(-1deg);
+}
+.play-now:hover { transform: rotate(1deg) translateY(-2px); }
+.entry-footnote { border: 0; color: #fff8d8; font-weight: 900; letter-spacing: .08em; text-shadow: 1px 2px 0 #27304d; }
+.account-details { border-top: 2px dashed #fff8; }
+.account-details summary { color: #fff5d0; font-weight: 900; text-shadow: 1px 2px 0 #27304d; }
+
+/* Dentro da partida some o cabeçalho de site; ficam só relógio e pausa de arcade. */
+.playing #hud { left: auto; right: max(12px, env(safe-area-inset-right)); justify-content: flex-end; }
+.playing #hud .hud-brand, .playing #hud .hud-center { display: none; }
+.playing .clock-pill {
+  border: 3px solid #27304d; border-radius: 10px; background: #ffe36b; color: #302a46;
+  box-shadow: 3px 4px 0 #27304d; font-weight: 1000;
+}
+.playing .clock-sun { color: #e55352; }
+.playing .icon-button {
+  border: 3px solid #27304d; border-radius: 11px; background: #ff815e; color: #fff8d6;
+  box-shadow: 3px 4px 0 #27304d; font-weight: 1000;
+}
+.playing .control-hint {
+  border: 2px solid #27304d; border-radius: 10px; background: #fff0a9; color: #302a46;
+  box-shadow: 3px 4px 0 #27304d; font-size: 10px; font-weight: 900; text-shadow: none;
+}
+.playing .action-button {
+  border: 3px solid #27304d; border-radius: 18px; box-shadow: 0 5px 0 #27304d, inset 0 2px #ffffff70;
+}
+.playing .world-toast {
+  border: 3px solid #27304d; border-radius: 12px; background: #fff0a9; color: #302a46;
+  box-shadow: 4px 5px 0 #27304d; font-weight: 1000;
+}
+.pause-card {
+  border: 4px solid #27304d; border-radius: 18px; background: #36b8b9;
+  box-shadow: 0 8px 0 #27304d; color: #fff7d5;
+}
+.pause-card h2 { color: #fff1a1; text-shadow: 2px 3px 0 #27304d; }

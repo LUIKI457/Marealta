@@ -1,4 +1,4 @@
-import { supabase } from './backend.js?v=20261128d';
+import { supabase } from './backend.js?v=20261128i';
 
 // Sala única "cidade-1" (instâncias de 20-30 jogadores ficam para depois).
 // Presence = quem está online. Broadcast = posição e chat (efêmeros, não salvos).

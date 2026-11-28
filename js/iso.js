@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=20261128d';
+import { CONFIG } from './config.js?v=20261128i';
 const { w, h } = CONFIG.tile;
 
 // Coordenadas do mapa para tela: visão superior, sem projeção isométrica.

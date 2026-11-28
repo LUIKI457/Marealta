@@ -1,8 +1,8 @@
-import { Container, Graphics, Text } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128d';
-import { toScreen } from './iso.js?v=20261128d';
-import { generateMap, LANDMARKS } from './mapgen.js?v=20261128d';
-import { shadeColor } from './colorUtils.js?v=20261128d';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { CONFIG } from './config.js?v=20261128i';
+import { toScreen } from './iso.js?v=20261128i';
+import { generateMap, LANDMARKS } from './mapgen.js?v=20261128i';
+import { shadeColor } from './colorUtils.js?v=20261128i';
 
 const PALETTE = [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0];
 
@@ -28,6 +28,15 @@ export class World {
     return this.solid[ty][tx];
   }
 
+  applyPalmTexture(texture) {
+    this.palms.forEach((tree, i) => {
+      const p = toScreen(tree.x + 0.5, tree.y + 0.5), sprite = new Sprite(texture);
+      sprite.anchor.set(0.5); sprite.width = 56; sprite.height = 56;
+      sprite.position.set(p.x, p.y); sprite.zIndex = tree.y + 0.5;
+      this.decor[i]?.destroy(); this.decor[i] = sprite;
+    });
+  }
+
   drawGround() {
     const { w, h } = CONFIG.tile;
     const g = new Graphics();
@@ -35,7 +44,9 @@ export class World {
     for (let y = 0; y < this.size; y++)
       for (let x = 0; x < this.size; x++) {
         const p = toScreen(x, y), mark = (x * 37 + y * 71) % 29;
-        g.rect(p.x, p.y, w + 1, h + 1).fill(colors[this.tiles[y][x]][(x + y) & 1]);
+        const tile = this.tiles[y][x];
+        const shade = tile === 'block' ? 0 : (x + y) & 1;
+        g.rect(p.x, p.y, w + 1, h + 1).fill(colors[tile][shade]);
         if (this.tiles[y][x] === 'water' && mark < 3) {
           g.roundRect(p.x + ((x * 11 + y * 7) % 25) + 5, p.y + 13 + (mark % 2) * 12, 10 + mark, 2, 1).fill({ color: 0xb5e6d7, alpha: 0.38 });
         } else if (this.tiles[y][x] === 'sand' && mark === 4) {
@@ -45,8 +56,6 @@ export class World {
         }
         if (this.tiles[y][x] === 'street' && ((x % 8 === 0) !== (y % 8 === 0)) && (x + y) % 2 === 0)
           g.roundRect(p.x + w * 0.39, p.y + h * 0.42, w * 0.22, h * 0.16, 2).fill({ color: 0xf4d46c, alpha: 0.9 });
-        if (this.tiles[y][x] === 'block' && (x % 8 === 1 || y % 8 === 1 || x % 8 === 7 || y % 8 === 7))
-          g.rect(p.x + 2, p.y + 2, w - 4, h - 4).stroke({ color: 0xd1cfbd, width: 2, alpha: 0.72 });
       }
     this.ground.addChild(g);
   }
@@ -71,6 +80,7 @@ export class World {
       g.circle(p.x + size / 2, p.y + size / 2, size * 0.18).stroke({ color: 0xfff4d4, width: 3, alpha: 0.8 });
       g.circle(p.x + size / 2, p.y + size / 2, size * 0.07).fill(0xfff4d4);
     }
+    g.roundRect(p.x, p.y, size, size, 11).stroke({ color: 0x26324c, width: 4, alpha: 0.95 });
     g.zIndex = y0 + sz;
     return g;
   }
@@ -108,7 +118,7 @@ export class World {
     label.y = -20;
     g.addChild(marker, label);
     g.position.set(p.x, p.y - 4);
-    g.zIndex = item.y + 0.2;
+    g.zIndex = item.y - 0.4;
     return g;
   }
 

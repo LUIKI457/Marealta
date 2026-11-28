@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128d';
-import { screenDirToWorld, toScreen } from './iso.js?v=20261128d';
+import { CONFIG } from './config.js?v=20261128i';
+import { screenDirToWorld, toScreen } from './iso.js?v=20261128i';
 
 export class Player {
   constructor(x, y) {
@@ -8,12 +8,13 @@ export class Player {
     this.y = y;
     this.sprite = new Graphics();
     // Silhueta vista de cima, com direção legível mesmo em tela pequena.
-    this.sprite.ellipse(0, 3, 11, 8).fill({ color: 0x071b27, alpha: 0.34 });
-    this.sprite.circle(0, 0, 9).fill(0xff4f81);
-    this.sprite.circle(0, -1, 5.2).fill(0xffd9b0);
+    this.sprite.ellipse(0, 3, 11, 8).fill({ color: 0x071b27, alpha: 0.42 });
+    this.sprite.circle(0, 3, 9).fill(0x29324c);
+    this.sprite.circle(0, 2, 7).fill(0xff4f81);
+    this.sprite.circle(0, -4, 5.5).fill(0xffd9b0);
     this.sprite.circle(-1.8, -2, 1).fill(0x34263a);
     this.sprite.circle(1.8, -2, 1).fill(0x34263a);
-    this.sprite.roundRect(-2, 4, 4, 4, 1.5).fill(0xffd36d);
+    this.sprite.ellipse(0, -7, 5.5, 2.5).fill(0x633654);
   }
 
   update(dt, input, world) {

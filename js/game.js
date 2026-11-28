@@ -1,15 +1,15 @@
-import { Application, Container, Graphics } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128d';
-import { Input } from './input.js?v=20261128d';
-import { toScreen } from './iso.js?v=20261128d';
-import { World } from './world.js?v=20261128d';
-import { Player } from './player.js?v=20261128d';
-import { Remote } from './remote.js?v=20261128d';
-import { Vehicle } from './vehicle.js?v=20261128d';
-import { drawCar } from './vehicleView.js?v=20261128d';
-import { Fireworks } from './fx.js?v=20261128d';
-import { BombField } from './bombs.js?v=20261128d';
-import { createResidents } from './npc.js?v=20261128d';
+import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { CONFIG } from './config.js?v=20261128i';
+import { Input } from './input.js?v=20261128i';
+import { toScreen } from './iso.js?v=20261128i';
+import { World } from './world.js?v=20261128i';
+import { Player } from './player.js?v=20261128i';
+import { Remote } from './remote.js?v=20261128i';
+import { Vehicle } from './vehicle.js?v=20261128i';
+import { drawCar } from './vehicleView.js?v=20261128i';
+import { Fireworks } from './fx.js?v=20261128i';
+import { BombField } from './bombs.js?v=20261128i';
+import { createResidents } from './npc.js?v=20261128i';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;
@@ -46,6 +46,21 @@ export class Game {
 
   async start() {
     await this.app.init({ resizeTo: window, background: 0x1b1033, antialias: false, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
+    const [playerArt, palmArt, carArt] = await Promise.all([
+      Assets.load(new URL('../assets/player-cartoon-topdown-512.png?v=20261128i', import.meta.url).href)
+        .catch(() => Assets.load(new URL('../assets/player-cartoon-512.png?v=20261128i', import.meta.url).href)).catch(() => null),
+      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128i', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128i', import.meta.url).href).catch(() => null),
+    ]);
+    if (playerArt) {
+      const sprite = new Sprite(playerArt); sprite.anchor.set(0.5); sprite.width = 46; sprite.height = 50;
+      this.player.sprite.destroy(); this.player.sprite = sprite;
+    }
+    if (palmArt) this.world.applyPalmTexture(palmArt);
+    if (carArt) {
+      const sprite = new Sprite(carArt); sprite.anchor.set(0.5); sprite.width = 60; sprite.height = 62;
+      this.carG.destroy(); this.carG = sprite;
+    }
     document.body.prepend(this.app.canvas);
     this.entities.sortableChildren = true;
     this.entities.addChild(...this.world.buildingsG, ...this.world.decor, ...this.residents.map((r) => r.sprite), this.player.sprite, this.carG);
@@ -157,7 +172,8 @@ export class Game {
     const cp = toScreen(this.car.x, this.car.y);
     this.carG.position.set(cp.x, cp.y);
     this.carG.zIndex = this.car.y;
-    drawCar(this.carG, this.car.a, 0xff7a3d);
+    if (this.carG instanceof Graphics) drawCar(this.carG, this.car.a, 0xff7a3d);
+    else this.carG.rotation = this.car.a + Math.PI / 2;
 
     // Câmera: segue o jogador e afasta um pouco em alta velocidade.
     const p = toScreen(this.player.x, this.player.y);
