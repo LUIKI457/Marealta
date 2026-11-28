@@ -3,7 +3,7 @@ export class Input {
   constructor(stickEl, knobEl) {
     this.keys = new Set();
     this.stick = { x: 0, y: 0 };
-    window.addEventListener('keydown', (e) => this.keys.add(e.key.toLowerCase()));
+    window.addEventListener('keydown', (e) => { if (e.target.tagName !== 'INPUT') this.keys.add(e.key.toLowerCase()); });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => this.keys.clear());
 

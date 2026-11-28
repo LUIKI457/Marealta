@@ -6,11 +6,31 @@
   <meta name="theme-color" content="#1b1033" />
   <title>Maré Alta</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1033; touch-action: none; font-family: system-ui, sans-serif; }
-    #hud { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; padding: 10px 14px; color: #fff; font-size: 14px; pointer-events: none; text-shadow: 0 1px 3px #000a; display: flex; justify-content: space-between; }
-    #stick { position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0)); width: 130px; height: 130px; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff44; display: none; touch-action: none; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1033; touch-action: none; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+    #hud { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; padding: 10px 14px; color: #fff; font-size: 14px; pointer-events: none; text-shadow: 0 1px 3px #000a; display: flex; justify-content: space-between; z-index: 4; }
+    #hud button { pointer-events: auto; margin-left: 10px; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 0; background: #ffffff33; color: #fff; }
+    #net { margin-left: 8px; }
+    #speed { position: fixed; top: calc(40px + env(safe-area-inset-top, 0)); left: 50%; transform: translateX(-50%); display: none; color: #fff; background: #0008; padding: 4px 14px; border-radius: 16px; font-weight: 700; z-index: 4; }
+    #hint { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0)); transform: translateX(-50%); padding: 6px 11px; border-radius: 14px; background: #17152bbd; color: #fff; font-size: 12px; text-align: center; white-space: nowrap; pointer-events: none; z-index: 3; }
+    #hint-mobile { display: none; }
+    @media (pointer: coarse) { #hint { bottom: calc(166px + env(safe-area-inset-bottom, 0)); font-size: 11px; } #hint-desktop { display: none; } #hint-mobile { display: inline; } }
+    #stick { position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0)); width: 130px; height: 130px; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff44; display: none; touch-action: none; z-index: 4; }
     #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: #ffffff88; }
     @media (pointer: coarse) { #stick { display: block; } }
+    #actions { position: fixed; right: 16px; bottom: calc(28px + env(safe-area-inset-bottom, 0)); display: flex; flex-direction: column; gap: 14px; z-index: 4; }
+    .act { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #ffffff66; background: #00000066; color: #fff; font-size: 26px; touch-action: manipulation; }
+    .act:active { background: #ff7a3d; }
+    #btn-car { display: none; }
+    #chat { position: fixed; left: 10px; top: calc(46px + env(safe-area-inset-top, 0)); width: min(280px, 62vw); display: none; flex-direction: column; gap: 4px; z-index: 4; pointer-events: none; }
+    #chat-log { max-height: 100px; overflow: hidden; font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000; word-break: break-word; }
+    #chat input { display: none; pointer-events: auto; padding: 8px; border-radius: 8px; border: 0; font-size: 16px; background: #ffffffe6; }
+    #auth { position: fixed; inset: 0; background: linear-gradient(#1b1033, #3a1d5c); display: flex; align-items: center; justify-content: center; z-index: 10; color: #fff; }
+    #auth .box { width: min(340px, 88vw); display: flex; flex-direction: column; gap: 10px; }
+    #auth h1 { margin: 0 0 6px; font-size: 32px; text-align: center; }
+    #auth input { padding: 12px; border-radius: 10px; border: 0; font-size: 16px; }
+    #auth button { padding: 12px; border-radius: 10px; border: 0; font-size: 16px; font-weight: 600; background: #ff7a3d; color: #fff; }
+    #auth button.alt { background: #ffffff22; }
+    #auth-msg { min-height: 20px; font-size: 14px; text-align: center; }
   </style>
   <script type="importmap">
   { "imports": {
@@ -20,8 +40,24 @@
   </script>
 </head>
 <body>
-  <div id="hud"><span>Maré Alta</span><span id="hud-clock">--:--</span></div>
+  <div id="hud"><span>Maré Alta <span id="net"></span></span><span><span id="hud-clock">--:--</span><button id="logout" style="display:none">Sair</button></span></div>
+  <div id="speed"></div>
+  <div id="hint"><span id="hint-desktop">WASD / setas para andar · E carro · F fogos · T chat</span><span id="hint-mobile">Joystick para andar/dirigir · 🚗 entrar/sair · 🎆 fogos · 💬 chat</span></div>
+  <div id="chat"><div id="chat-log"></div><input id="chat-input" maxlength="140" placeholder="Digite e aperte Enter" /></div>
   <div id="stick"><div id="knob"></div></div>
+  <div id="actions">
+    <button class="act" id="btn-chat" style="display:none" aria-label="Chat">💬</button>
+    <button class="act" id="btn-fx" style="display:none" aria-label="Fogos">🎆</button>
+    <button class="act" id="btn-car" aria-label="Carro">🚗</button>
+  </div>
+  <div id="auth"><div class="box">
+    <h1>Maré Alta</h1>
+    <input id="auth-email" type="email" placeholder="E-mail" autocomplete="email" />
+    <input id="auth-pass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" />
+    <button id="btn-login">Entrar</button>
+    <button id="btn-signup" class="alt">Criar conta</button>
+    <div id="auth-msg"></div>
+  </div></div>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
