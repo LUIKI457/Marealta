@@ -2,9 +2,9 @@ import { Container, Graphics, Text } from 'pixi.js';
 import { CONFIG } from './config.js';
 import { toScreen } from './iso.js';
 import { generateMap, LANDMARKS } from './mapgen.js';
+import { shadeColor } from './colorUtils.js';
 
 const PALETTE = [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0];
-const shade = (c, f) => (Math.floor(((c >> 16) & 255) * f) << 16) | (Math.floor(((c >> 8) & 255) * f) << 8) | Math.floor((c & 255) * f);
 
 // Desenha a cidade a partir do mapa puro. Chão = 1 Graphics; construções e detalhes = objetos ordenáveis.
 export class World {
@@ -59,10 +59,10 @@ export class World {
     const { x0, y0, sz, h: hgt, seed } = b, color = PALETTE[b.ci];
     const g = new Graphics();
     const top = toScreen(x0, y0), right = toScreen(x0 + sz, y0), bottom = toScreen(x0 + sz, y0 + sz), left = toScreen(x0, y0 + sz);
-    g.poly([left.x, left.y, bottom.x, bottom.y, bottom.x, bottom.y - hgt, left.x, left.y - hgt]).fill(shade(color, 0.75));
-    g.poly([bottom.x, bottom.y, right.x, right.y, right.x, right.y - hgt, bottom.x, bottom.y - hgt]).fill(shade(color, 0.55));
+    g.poly([left.x, left.y, bottom.x, bottom.y, bottom.x, bottom.y - hgt, left.x, left.y - hgt]).fill(shadeColor(color, 0.75));
+    g.poly([bottom.x, bottom.y, right.x, right.y, right.x, right.y - hgt, bottom.x, bottom.y - hgt]).fill(shadeColor(color, 0.55));
     g.poly([top.x, top.y - hgt, right.x, right.y - hgt, bottom.x, bottom.y - hgt, left.x, left.y - hgt]).fill(color);
-    g.poly([top.x, top.y - hgt - 6, right.x, right.y - hgt - 6, bottom.x, bottom.y - hgt - 6, left.x, left.y - hgt - 6]).fill(shade(color, 1.12)); // telhado
+    g.poly([top.x, top.y - hgt - 6, right.x, right.y - hgt - 6, bottom.x, bottom.y - hgt - 6, left.x, left.y - hgt - 6]).fill(shadeColor(color, 1.12)); // telhado
     const windows = (P0, P1) => {
       const rows = Math.floor(hgt / 20) - 1;
       for (let c = 0; c < sz; c++) for (let r = 0; r < rows; r++) {

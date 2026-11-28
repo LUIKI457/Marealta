@@ -4,6 +4,7 @@ import { generateMap, LANDMARKS, RESIDENT_ROUTES } from '../js/mapgen.js';
 import { Vehicle } from '../js/vehicle.js';
 import { CONFIG } from '../js/config.js';
 import { shouldUseGuestDemo } from '../js/runtimeMode.js';
+import { shadeColor } from '../js/colorUtils.js';
 
 const m = generateMap();
 const solidAt = (x, y) => {
@@ -29,6 +30,13 @@ t('demo convidado exige parâmetro explícito e funciona tanto local quanto no P
   assert.ok(!shouldUseGuestDemo(''));
   assert.ok(!shouldUseGuestDemo('?guest=true'));
   assert.ok(!shouldUseGuestDemo('?guest=0'));
+});
+t('clarear cores dos telhados mantém RGB dentro do limite aceito pelo PixiJS', () => {
+  assert.equal(shadeColor(0xff6f91, 1.12), 0xff7ca2);
+  for (const color of [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0]) {
+    const roof = shadeColor(color, 1.12);
+    assert.ok(roof >= 0 && roof <= 0xffffff, `cor inválida 0x${roof.toString(16)}`);
+  }
 });
 t('pontos de referência ficam em tiles transitáveis', () => {
   assert.equal(LANDMARKS.length, 3);
