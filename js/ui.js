@@ -1,82 +1,131 @@
-import { signIn, signUp } from './backend.js';
-
 const $ = (id) => document.getElementById(id);
 
-export function showLogin() {
-  $('auth').style.display = 'flex';
+export function showLogin({ signIn, signUp }) {
+  $('auth').hidden = false;
   return new Promise((resolve) => {
-    const msg = (t) => { $('auth-msg').textContent = t; };
+    const msg = (text, kind = '') => {
+      $('auth-msg').textContent = text;
+      $('auth-msg').dataset.kind = kind;
+    };
     const run = async (fn, isSignup) => {
-      const email = $('auth-email').value.trim(), pass = $('auth-pass').value;
-      if (!email || pass.length < 6) return msg('Informe e-mail e senha (mín. 6 caracteres).');
-      msg('Aguarde...');
-      const { data, error } = await fn(email, pass);
-      if (error) return msg(error.message);
-      if (data.session) return resolve(data.session);
-      msg(isSignup ? 'Conta criada! Confirme o e-mail que enviamos e depois clique em Entrar.' : 'Não foi possível entrar.');
+      const email = $('auth-email').value.trim();
+      const pass = $('auth-pass').value;
+      if (!email || pass.length < 6) return msg('Informe um e-mail e uma senha com pelo menos 6 caracteres.', 'error');
+      msg('Conectando à cidade…', 'loading');
+      try {
+        const { data, error } = await fn(email, pass);
+        if (error) return msg(error.message, 'error');
+        if (data.session) return resolve(data.session);
+        msg(isSignup ? 'Conta criada. Confirme o e-mail e depois entre.' : 'Não foi possível entrar.', 'success');
+      } catch (error) {
+        msg(error?.message || 'Sem conexão. Tente novamente.', 'error');
+      }
     };
     $('btn-login').onclick = () => run(signIn, false);
     $('btn-signup').onclick = () => run(signUp, true);
   });
 }
 
-export function hideLogin() { $('auth').style.display = 'none'; }
-
-export function setNetStatus(s) {
-  $('net').textContent = { online: '🟢', reconnecting: '🟡 reconectando...', offline: '🔴' }[s] ?? '';
+export function offerLocalVisitor(onVisit, enabled) {
+  const button = $('btn-visitor');
+  button.hidden = !enabled;
+  if (enabled) button.onclick = onVisit;
 }
 
-// HUD de jogo: botões e velocímetro (só mexe no DOM quando algo muda).
-let last = '';
-export function setHud({ driving, near, kmh }) {
-  const key = `${driving}|${near}|${kmh}`;
-  if (key === last) return;
-  last = key;
+export function hideLogin() { $('auth').hidden = true; }
+
+export function setNetStatus(status) {
+  const el = $('net');
+  el.dataset.status = status;
+  el.textContent = ({ online: 'Online', reconnecting: 'Reconectando', offline: 'Offline', local: 'Teste local' })[status] ?? '';
+  el.setAttribute('aria-label', `Conexão: ${el.textContent}`);
+}
+
+export function setPlayerName(name, mode = '') {
+  $('player-name').textContent = name;
+  $('player-mode').textContent = mode;
+}
+
+let lastHud = '';
+export function setHud({ driving, near, nearPerson, kmh }) {
+  const signature = `${driving}|${near}|${nearPerson}|${kmh}`;
+  if (signature === lastHud) return;
+  lastHud = signature;
   const car = $('btn-car');
-  car.style.display = driving || near ? 'block' : 'none';
-  car.textContent = driving ? '🚪' : '🚗';
-  $('speed').style.display = driving ? 'block' : 'none';
-  $('speed').textContent = `🚗 Dirigindo · ${kmh} km/h`;
+  car.hidden = !(driving || near);
+  car.textContent = driving ? '↗' : '🚗';
+  car.setAttribute('aria-label', driving ? 'Sair do carro' : 'Entrar no carro');
+  $('btn-talk').hidden = !nearPerson;
+  $('speed').hidden = !driving;
+  $('speed').textContent = `${kmh} km/h`;
 }
 
-export function bindActions({ onCar, onFx, onSendChat }) {
-  for (const id of ['btn-chat', 'btn-fx']) $(id).style.display = 'block';
-  $('chat').style.display = 'flex';
-  const press = (id, fn) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
+export function bindActions({ onCar, onFx, onTalk, onSendChat }) {
+  $('btn-chat').hidden = false;
+  $('btn-fx').hidden = false;
+  $('chat').hidden = false;
+  const press = (id, fn) => $(id).addEventListener('click', fn);
   press('btn-car', onCar);
   press('btn-fx', onFx);
+  press('btn-talk', onTalk);
   const input = $('chat-input');
   const toggleChat = () => {
-    const open = input.style.display === 'block';
-    input.style.display = open ? 'none' : 'block';
+    const open = !input.hidden;
+    input.hidden = open;
     if (!open) input.focus(); else input.blur();
+    $('btn-chat').setAttribute('aria-pressed', String(!open));
   };
   press('btn-chat', toggleChat);
   let lastSent = 0;
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') return toggleChat();
-    if (e.key !== 'Enter') return;
-    const text = input.value.trim();
-    if (!text || Date.now() - lastSent < 1000) return; // 1 msg/s
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); toggleChat(); return; }
+    if (event.key !== 'Enter') return;
+    const text = input.value.trim().slice(0, 140);
+    if (!text || Date.now() - lastSent < 1000) return;
     lastSent = Date.now();
     input.value = '';
     onSendChat(text);
     toggleChat();
   });
-  return toggleChat;
+  return { toggleChat, chatOpen: () => !input.hidden };
+}
+
+export function bindPause(game) {
+  const panel = $('pause-panel');
+  const button = $('btn-pause');
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    game.setPaused(open);
+    button.setAttribute('aria-expanded', String(open));
+    if (open) $('btn-resume').focus(); else button.focus();
+  };
+  const toggle = () => setOpen(panel.hidden);
+  button.addEventListener('click', toggle);
+  $('btn-resume').addEventListener('click', () => setOpen(false));
+  return { toggle, isOpen: () => !panel.hidden };
 }
 
 export function addChatLine(name, text) {
   const log = $('chat-log');
   const line = document.createElement('div');
-  line.textContent = `${name}: ${text}`; // textContent: sem risco de injeção de HTML
+  line.className = 'chat-line';
+  line.textContent = `${String(name).slice(0, 20)}: ${String(text).slice(0, 140)}`;
   log.appendChild(line);
   while (log.children.length > 6) log.removeChild(log.firstChild);
   setTimeout(() => line.remove(), 15000);
 }
 
+let toastTimer;
+export function showWorldToast(text) {
+  const toast = $('world-toast');
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+}
+
 export function setupLogout(onLogout) {
-  const b = $('logout');
-  b.style.display = 'inline';
-  b.onclick = onLogout;
+  const button = $('logout');
+  button.hidden = false;
+  button.onclick = onLogout;
 }

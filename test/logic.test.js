@@ -1,8 +1,9 @@
 // Testes da lógica pura (mapa e carro). Rodar: node test/logic.test.js
 import assert from 'node:assert/strict';
-import { generateMap, RESIDENT_ROUTES } from '../js/mapgen.js';
+import { generateMap, LANDMARKS, RESIDENT_ROUTES } from '../js/mapgen.js';
 import { Vehicle } from '../js/vehicle.js';
 import { CONFIG } from '../js/config.js';
+import { isLocalDevelopmentHost, shouldUseLocalVisitor } from '../js/runtimeMode.js';
 
 const m = generateMap();
 const solidAt = (x, y) => {
@@ -21,6 +22,18 @@ t('spawn do jogador e do carro são livres', () => {
 });
 t('água é sólida e fora do mapa é sólido', () => {
   assert.ok(solidAt(1, 1)); assert.ok(solidAt(-1, 5)); assert.ok(solidAt(100, 5));
+});
+t('visitante sem backend só é liberado em localhost com parâmetro explícito', () => {
+  assert.ok(shouldUseLocalVisitor('localhost', '?guest=1'));
+  assert.ok(shouldUseLocalVisitor('127.0.0.1', '?guest=1'));
+  assert.ok(isLocalDevelopmentHost('[::1]'));
+  assert.ok(!shouldUseLocalVisitor('luiki457.github.io', '?guest=1'));
+  assert.ok(!shouldUseLocalVisitor('localhost.example.org', '?guest=1'));
+  assert.ok(!shouldUseLocalVisitor('localhost', ''));
+});
+t('pontos de referência ficam em tiles transitáveis', () => {
+  assert.equal(LANDMARKS.length, 3);
+  for (const point of LANDMARKS) assert.ok(!solidAt(point.x, point.y), point.title);
 });
 t('nenhum prédio/poste/palmeira bloqueia o spawn nem as ruas principais', () => {
   for (let x = 6; x < 42; x++) assert.ok(!solidAt(x + 0.5, 24.5), `rua y=24 bloqueada em x=${x}`);

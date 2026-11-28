@@ -1,7 +1,7 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 import { CONFIG } from './config.js';
 import { toScreen } from './iso.js';
-import { generateMap } from './mapgen.js';
+import { generateMap, LANDMARKS } from './mapgen.js';
 
 const PALETTE = [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0];
 const shade = (c, f) => (Math.floor(((c >> 16) & 255) * f) << 16) | (Math.floor(((c >> 8) & 255) * f) << 8) | Math.floor((c & 255) * f);
@@ -19,6 +19,7 @@ export class World {
     for (const p of this.palms) this.decor.push(this.palm(p.x, p.y));
     for (const l of this.lamps) this.decor.push(this.lamp(l.x, l.y));
     this.decor.push(this.lightHouse());
+    for (const landmark of LANDMARKS) this.decor.push(this.landmark(landmark));
   }
 
   isSolid(x, y) {
@@ -38,6 +39,14 @@ export class World {
     for (let y = 0; y < this.size; y++)
       for (let x = 0; x < this.size; x++) {
         diamond(x, y, colors[this.tiles[y][x]][(x + y) & 1]);
+        const p = toScreen(x, y), mark = (x * 37 + y * 71) % 29;
+        if (this.tiles[y][x] === 'water' && mark < 3) {
+          g.ellipse(p.x + ((x * 11 + y * 7) % 21) - 10, p.y + 15, 8 + mark, 1.15).fill({ color: 0xb5e6d7, alpha: 0.3 });
+        } else if (this.tiles[y][x] === 'sand' && mark === 4) {
+          g.ellipse(p.x + ((x + y) % 15) - 7, p.y + 16, 2.4, 1.4).fill({ color: 0xfff0c6, alpha: 0.7 });
+        } else if (this.tiles[y][x] === 'block' && mark === 5) {
+          g.circle(p.x + ((x * 3 + y) % 15) - 7, p.y + 16, 1.2).fill({ color: 0xd5ef9a, alpha: 0.48 });
+        }
         // Faixa central tracejada nas ruas e calçada clara nas bordas dos quarteirões.
         if (this.tiles[y][x] === 'street' && ((x % 8 === 0) !== (y % 8 === 0)) && (x + y) % 2 === 0) diamond(x, y, 0xe9d36b, 0.28);
         if (this.tiles[y][x] === 'block' && (x % 8 === 1 || y % 8 === 1 || x % 8 === 7 || y % 8 === 7)) diamond(x, y, 0xcfcfd8, 0.9);
@@ -86,6 +95,21 @@ export class World {
     g.circle(0, -44, 4).fill(0xffe9a8);
     g.zIndex = tx + ty + 1;
     this.lights.push({ sx: p.x, sy: p.y + 16 - 44, r: 24, wx: tx, wy: ty });
+    return g;
+  }
+
+  landmark(item) {
+    const p = toScreen(item.x, item.y), g = new Container();
+    const marker = new Graphics();
+    marker.circle(0, 0, 13).fill({ color: 0x123d50, alpha: 0.9 });
+    marker.circle(0, 0, 13).stroke({ color: 0xffd28c, width: 2, alpha: 0.9 });
+    marker.circle(0, 0, 4).fill(0xffd28c);
+    const label = new Text({ text: item.title, style: { fontFamily: 'Avenir Next, Segoe UI, sans-serif', fontSize: 9, fontWeight: '800', fill: 0xfff3d9, stroke: { color: 0x123d50, width: 3 }, letterSpacing: 1 } });
+    label.anchor.set(0.5, 1);
+    label.y = -20;
+    g.addChild(marker, label);
+    g.position.set(p.x, p.y - 4);
+    g.zIndex = item.x + item.y + 0.2;
     return g;
   }
 

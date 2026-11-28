@@ -5,9 +5,11 @@ import { RESIDENT_ROUTES } from './mapgen.js';
 // Moradores locais (NPCs), deliberadamente distintos dos jogadores remotos.
 // Rotas fixas em ruas evitam colisões caras e deixam o bairro com movimento.
 const COLORS = [0xffbd69, 0x54c9a5, 0x9a8cf5, 0xf07d8f];
+const GREETINGS = ['O mar tá bonito hoje!', 'Vai até o farol. A vista compensa.', 'Boa tarde! Aproveita a brisa.', 'A praça fica mais viva no fim do dia.'];
 
 export class Resident {
   constructor(index) {
+    this.index = index;
     this.route = RESIDENT_ROUTES[index % RESIDENT_ROUTES.length];
     this.segment = index % 2;
     this.progress = (index * 0.23) % 0.75;
@@ -22,11 +24,23 @@ export class Resident {
     this.label = new Text({ text: 'Morador', style: { fontSize: 9, fill: 0xfff3dd, stroke: { color: 0x24303a, width: 2 } } });
     this.label.anchor.set(0.5, 1);
     this.label.y = -37;
-    this.sprite.addChild(this.body, this.label);
+    this.bubble = new Container();
+    this.bubbleBg = new Graphics();
+    this.bubbleBg.roundRect(-78, -15, 156, 27, 9).fill({ color: 0x123d50, alpha: 0.96 });
+    this.bubbleBg.roundRect(-78, -15, 156, 27, 9).stroke({ color: 0xffd28c, width: 1, alpha: 0.8 });
+    this.bubbleText = new Text({ text: '', style: { fontSize: 10, fontWeight: '700', fill: 0xfff3d9 } });
+    this.bubbleText.anchor.set(0.5);
+    this.bubble.addChild(this.bubbleBg, this.bubbleText);
+    this.bubble.y = -61;
+    this.bubble.visible = false;
+    this.sprite.addChild(this.body, this.label, this.bubble);
     this.x = this.y = 0;
+    this.greetingTime = 0;
     this.update(0);
   }
   update(dt) {
+    this.greetingTime = Math.max(0, this.greetingTime - dt);
+    this.bubble.visible = this.greetingTime > 0;
     const [a, b] = this.route;
     const from = this.segment ? b : a;
     const to = this.segment ? a : b;
@@ -38,6 +52,13 @@ export class Resident {
     const p = toScreen(this.x, this.y);
     this.sprite.position.set(p.x, p.y + Math.sin((this.phase += dt * 8)) * 1.3);
     this.sprite.zIndex = this.x + this.y;
+  }
+  greet() {
+    const message = GREETINGS[this.index % GREETINGS.length];
+    this.index++;
+    this.bubbleText.text = message;
+    this.greetingTime = 2.8;
+    return message;
   }
 }
 

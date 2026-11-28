@@ -8,6 +8,12 @@ export const RESIDENT_ROUTES = [
   [[16.5, 8.5], [16.5, 39.5]],
 ];
 
+export const LANDMARKS = [
+  { x: 24.5, y: 24.5, title: 'PONTO DE ENCONTRO', symbol: '✦' },
+  { x: 16.5, y: 32.5, title: 'AVENIDA DO SOL', symbol: '☼' },
+  { x: 40.5, y: 24.5, title: 'CAMINHO DO FAROL', symbol: '⌁' },
+];
+
 // Geração PURA do mapa (sem gráficos), para poder ser testada fora do navegador.
 export function generateMap() {
   const n = CONFIG.mapSize, bs = CONFIG.blockSize;

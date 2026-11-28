@@ -33,6 +33,7 @@ export class Game {
     this.fx = new Fireworks();
     this.residents = createResidents();
     this.fxCooldown = 0;
+    this.paused = false;
     this.zoom = 1;
     this.time = 0.35; // fração do dia (0 = meia-noite)
     this.nightAlpha = 0;
@@ -60,6 +61,17 @@ export class Game {
   }
 
   get nearCar() { return !this.driving && Math.hypot(this.player.x - this.car.x, this.player.y - this.car.y) < 2.2; }
+  get closestResident() {
+    if (this.driving) return null;
+    let nearest = null, distance = 2.35;
+    for (const resident of this.residents) {
+      const d = Math.hypot(this.player.x - resident.x, this.player.y - resident.y);
+      if (d < distance) { nearest = resident; distance = d; }
+    }
+    return nearest;
+  }
+
+  greetResident() { return this.closestResident?.greet() ?? null; }
 
   toggleCar() {
     if (this.driving) {
@@ -90,6 +102,12 @@ export class Game {
     this.entities.addChild(n.sprite);
   }
   moveRemote(id, x, y, a, c) { this.remotes.get(id)?.moveTo(x, y, a || 0, c); }
+  setPaused(paused) {
+    this.paused = Boolean(paused);
+    this.input.keys.clear();
+    this.input.stick = { x: 0, y: 0 };
+    document.getElementById('knob').style.transform = '';
+  }
   keepRemotes(ids) {
     for (const [id, r] of this.remotes) {
       if (ids.has(id)) continue;
@@ -100,6 +118,7 @@ export class Game {
   }
 
   tick(dt) {
+    if (this.paused) return;
     this.fxCooldown = Math.max(0, this.fxCooldown - dt);
     for (const r of this.remotes.values()) r.update(dt);
     for (const r of this.residents) r.update(dt);
@@ -126,7 +145,7 @@ export class Game {
 
     this.fx.update(dt);
     this.updateDayNight(dt);
-    this.onHud?.({ driving: this.driving, near: this.nearCar, kmh: Math.round(Math.abs(this.car.s) * 12) });
+    this.onHud?.({ driving: this.driving, near: this.nearCar, nearPerson: Boolean(this.closestResident), kmh: Math.round(Math.abs(this.car.s) * 12) });
     this.onTick?.(dt);
   }
 

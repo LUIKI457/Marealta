@@ -1,74 +1,142 @@
 import { Game } from './game.js';
-import { Network } from './network.js';
-import { supabase, signOut, loadCharacter, savePosition } from './backend.js';
-import { showLogin, hideLogin, setNetStatus, setHud, bindActions, addChatLine, setupLogout } from './ui.js';
 import { CONFIG } from './config.js';
+import { isLocalDevelopmentHost, shouldUseLocalVisitor } from './runtimeMode.js';
+import {
+  addChatLine, bindActions, bindPause, hideLogin, offerLocalVisitor,
+  setHud, setNetStatus, setPlayerName, setupLogout, showLogin, showWorldToast,
+} from './ui.js';
 
-const num = (v) => typeof v === 'number' && Number.isFinite(v);
-const inWorld = (v) => num(v) && v >= 0 && v < CONFIG.mapSize;
+const num = (value) => typeof value === 'number' && Number.isFinite(value);
+const inWorld = (value) => num(value) && value >= 0 && value < CONFIG.mapSize;
 
-async function main() {
-  // 1) Sessão: restaura se já logado, senão mostra a tela de login.
-  let { data: { session } } = await supabase.auth.getSession();
-  if (!session) session = await showLogin();
+function localVisitorUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set('guest', '1');
+  location.assign(url);
+}
+
+async function startGame({ name, online = false, backend = null, userId = null, character = null }) {
   hideLogin();
-  const user = session.user;
-
-  // 2) Dados do servidor (RLS): perfil e personagem.
-  const { data: profile } = await supabase.from('profiles').select('username').eq('id', user.id).single();
-  const { data: character } = await loadCharacter();
-  const me = { id: user.id, name: profile?.username ?? 'jogador' };
-
-  // 3) Jogo.
   const game = new Game();
   await game.start();
   game.onHud = setHud;
-  if (character) game.setSpawn(character.pos_x, character.pos_y);
+  setPlayerName(name, online ? 'CIDADE ONLINE' : 'SESSÃO LOCAL');
+  setNetStatus(online ? 'reconnecting' : 'local');
+  if (character && num(character.pos_x) && num(character.pos_y)) game.setSpawn(character.pos_x, character.pos_y);
 
-  // 4) Multiplayer real (Realtime): presença, posição, fogos e chat.
-  const lastFx = new Map();
-  const net = new Network({
-    onStatus: setNetStatus,
-    onPresence: (id, name) => game.upsertRemote(id, name),
-    onPresenceDone: (ids) => game.keepRemotes(ids),
-    onPos: (p) => {
-      if (typeof p?.id !== 'string' || p.id === me.id || !inWorld(p.x) || !inWorld(p.y)) return;
-      if (p.c !== 0 && p.c !== 1) return;
-      game.moveRemote(p.id, p.x, p.y, num(p.a) ? p.a : 0, p.c);
-    },
-    onFx: (p) => {
-      if (typeof p?.id !== 'string' || p.id === me.id || !inWorld(p.x) || !inWorld(p.y) || Date.now() - (lastFx.get(p.id) ?? 0) < 2000) return; // 1 fogo / 2 s por jogador
-      lastFx.set(p.id, Date.now());
-      game.remoteFireworks(p.x, p.y);
-    },
-    onChat: (m) => addChatLine(String(m.name ?? '?').slice(0, 20), String(m.text ?? '').slice(0, 140)),
-  });
-  net.join(me);
-  game.onTick = () => { const s = game.state(); net.sendPos(s.x, s.y, performance.now(), s.a, s.c); };
+  let net = null;
+  if (online) {
+    // Estes módulos só são carregados após autenticação: o visitante local não importa
+    // o cliente Supabase, não abre canais e não faz qualquer leitura/escrita remota.
+    const { Network } = await import('./network.js');
+    const lastFx = new Map();
+    net = new Network({
+      onStatus: setNetStatus,
+      onPresence: (id, playerName) => game.upsertRemote(id, playerName),
+      onPresenceDone: (ids) => game.keepRemotes(ids),
+      onPos: (payload) => {
+        if (typeof payload?.id !== 'string' || payload.id === userId || !inWorld(payload.x) || !inWorld(payload.y)) return;
+        if (payload.c !== 0 && payload.c !== 1) return;
+        game.moveRemote(payload.id, payload.x, payload.y, num(payload.a) ? payload.a : 0, payload.c);
+      },
+      onFx: (payload) => {
+        if (typeof payload?.id !== 'string' || payload.id === userId || !inWorld(payload.x) || !inWorld(payload.y)) return;
+        if (Date.now() - (lastFx.get(payload.id) ?? 0) < 2000) return;
+        lastFx.set(payload.id, Date.now());
+        game.remoteFireworks(payload.x, payload.y);
+      },
+      onChat: (message) => addChatLine(message?.name ?? 'Jogador', message?.text ?? ''),
+    });
+    net.join({ id: userId, name });
+    game.onTick = () => {
+      const state = game.state();
+      net.sendPos(state.x, state.y, performance.now(), state.a, state.c);
+    };
+  }
 
-  const fire = () => { if (game.fireworks()) net.sendFx(game.player.x, game.player.y); };
-  const toggleChat = bindActions({
+  const fire = () => {
+    if (!game.fireworks()) return;
+    if (net) net.sendFx(game.player.x, game.player.y);
+  };
+  const greet = () => {
+    const greeting = game.greetResident();
+    if (greeting) showWorldToast(greeting);
+  };
+  const actions = bindActions({
     onCar: () => game.toggleCar(),
     onFx: fire,
-    onSendChat: (text) => { if (net.sendChat(text)) addChatLine(me.name, text); else addChatLine('sistema', 'Sem conexão.'); },
+    onTalk: greet,
+    onSendChat: (text) => {
+      if (net) {
+        if (net.sendChat(text)) addChatLine(name, text);
+        else addChatLine('Sistema', 'Sem conexão com a sala.');
+      } else {
+        addChatLine(name, text);
+      }
+    },
   });
-  // Teclado: E = carro, F = fogos, T = chat.
-  window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.repeat) return;
-    const k = e.key.toLowerCase();
-    if (k === 'e') game.toggleCar();
-    else if (k === 'f') fire();
-    else if (k === 't') { e.preventDefault(); toggleChat(); }
+  const pause = bindPause(game);
+
+  window.addEventListener('keydown', (event) => {
+    if (event.target.tagName === 'INPUT' || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (key === 'escape') {
+      event.preventDefault();
+      if (pause.isOpen()) pause.toggle();
+      else if (actions.chatOpen()) actions.toggleChat();
+      else pause.toggle();
+      return;
+    }
+    if (pause.isOpen()) return;
+    if (key === 'e') game.toggleCar();
+    else if (key === 'g') greet();
+    else if (key === 'f') fire();
+    else if (key === 't') { event.preventDefault(); actions.toggleChat(); }
   });
 
-  // 5) Salvamento automático (posição validada no servidor).
-  const save = () => savePosition(game.player.x, game.player.y);
-  setInterval(save, 15000);
-  window.addEventListener('pagehide', save);
-  setupLogout(async () => { await save(); await signOut(); location.reload(); });
+  if (online && backend) {
+    const save = () => backend.savePosition(game.player.x, game.player.y);
+    const saveTimer = window.setInterval(save, 15000);
+    window.addEventListener('pagehide', () => { window.clearInterval(saveTimer); save(); }, { once: true });
+    setupLogout(async () => {
+      window.clearInterval(saveTimer);
+      await save();
+      await backend.signOut();
+      location.reload();
+    });
+  }
 }
 
-main().catch((err) => {
-  console.error('Falha ao iniciar o jogo', err);
-  document.body.insertAdjacentHTML('beforeend', '<p style="color:#fff;padding:16px;position:fixed;top:40px;z-index:20">Erro ao iniciar. Abra o console (F12).</p>');
+async function main() {
+  const localHost = isLocalDevelopmentHost(location.hostname);
+  offerLocalVisitor(localVisitorUrl, localHost);
+  if (shouldUseLocalVisitor(location.hostname, location.search)) {
+    await startGame({ name: 'Visitante', online: false });
+    return;
+  }
+
+  // Backend e credenciais só entram no grafo de módulos do modo autenticado.
+  const backend = await import('./backend.js');
+  let { data: { session } } = await backend.supabase.auth.getSession();
+  if (!session) session = await showLogin({ signIn: backend.signIn, signUp: backend.signUp });
+  const user = session.user;
+  const [{ data: profile }, { data: character }] = await Promise.all([
+    backend.supabase.from('profiles').select('username').eq('id', user.id).single(),
+    backend.loadCharacter(),
+  ]);
+  await startGame({
+    name: profile?.username ?? 'Jogador',
+    online: true,
+    backend,
+    userId: user.id,
+    character,
+  });
+}
+
+main().catch((error) => {
+  console.error('Falha ao iniciar Maré Alta', error);
+  const message = document.createElement('p');
+  message.className = 'fatal-message';
+  message.textContent = `Não foi possível iniciar. ${error?.message || 'Confira a conexão e tente novamente.'}`;
+  document.body.appendChild(message);
 });
