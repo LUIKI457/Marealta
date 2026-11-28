@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { CONFIG } from './config.js?v=20261128j';
+import { CONFIG } from './config.js?v=20261128k';
 
 // Cliente com chave PÚBLICA. A segurança real vem do RLS e das funções no servidor.
 export const supabase = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128j';
-import { screenDirToWorld, toScreen } from './iso.js?v=20261128j';
+import { CONFIG } from './config.js?v=20261128k';
+import { screenDirToWorld, toScreen } from './iso.js?v=20261128k';
 
 const ITEMS = ['sword', 'blaster'];
 const ITEM_LABELS = { sword: 'ESPADA', blaster: 'BLASTER' };
@@ -18,67 +18,49 @@ export class Player {
     this.weaponTextures = {};
 
     const shadow = new Graphics();
-    shadow.ellipse(1, 5, 14, 9).fill({ color: 0x071b27, alpha: 0.42 });
+    shadow.ellipse(0, 13, 12, 4).fill({ color: 0x071b27, alpha: 0.38 });
     shadow.zIndex = 0;
     this.sprite.addChild(shadow);
 
-    const legs = new Graphics();
-    for (const x0 of [-5, 5]) {
-      legs.roundRect(x0 - 3, 7, 6, 8, 2).fill(0x25a9aa).stroke({ color: 0x26324c, width: 1.8 });
-      legs.roundRect(x0 - 3.5, 12, 7, 5, 2).fill(0xffd45c).stroke({ color: 0x26324c, width: 1.8 });
-    }
-    legs.zIndex = 1;
-    this.sprite.addChild(legs);
-
-    this.leftArm = this.makeArm(-1);
-    this.leftArm.zIndex = 2;
-    this.sprite.addChild(this.leftArm);
-    this.rightArm = this.makeArm(1);
-    this.rightArm.zIndex = 2;
-    this.sprite.addChild(this.rightArm);
-
-    const torso = new Graphics();
-    torso.roundRect(-9, -3, 18, 16, 5).fill(0xff597f).stroke({ color: 0x26324c, width: 2.4 });
-    torso.roundRect(-7, 1, 14, 7, 3).fill(0x28b7b6).stroke({ color: 0x26324c, width: 1.6 });
-    torso.roundRect(-3.5, -1, 7, 2.5, 1).fill(0xffe49a);
-    torso.zIndex = 3;
-    this.sprite.addChild(torso);
+    this.leftHand = this.makeHand(-1);
+    this.leftHand.zIndex = 1;
+    this.sprite.addChild(this.leftHand);
+    this.rightHand = this.makeHand(1);
+    this.rightHand.zIndex = 1;
+    this.sprite.addChild(this.rightHand);
 
     this.faceGraphic = this.drawFallbackFace();
-    this.faceGraphic.position.set(0, -10);
-    this.faceGraphic.zIndex = 4;
+    this.faceGraphic.zIndex = 2;
     this.sprite.addChild(this.faceGraphic);
 
     this.faceSprite = null;
     this.weaponHolder = new Container();
-    this.weaponHolder.position.set(13, -5);
-    this.weaponHolder.zIndex = 5;
+    this.weaponHolder.position.set(24, 2);
+    this.weaponHolder.zIndex = 3;
     this.sprite.addChild(this.weaponHolder);
     this.drawFallbackWeapon();
   }
 
-  makeArm(side) {
+  makeHand(side) {
     const root = new Container();
-    root.position.set(side * 7, -1);
+    root.position.set(side * 20, 1);
     const g = new Graphics();
-    const left = side < 0;
-    g.roundRect(left ? -4 : 0, -4, 4, 8, 2).fill(0xff597f).stroke({ color: 0x26324c, width: 1.8 });
-    g.roundRect(left ? -11 : 4, -2, 7, 4, 2).fill(0xffc49a).stroke({ color: 0x26324c, width: 1.6 });
-    g.circle(side * 11, 0, 3).fill(0xffd0a7).stroke({ color: 0x26324c, width: 1.5 });
-    g.ellipse(side * 12, -2.3, 1.2, 2).fill(0xffe0c2);
+    g.roundRect(-4, -4, 8, 8, 3).fill(0xffc49a).stroke({ color: 0x26324c, width: 1.7 });
+    g.circle(-side * 4, 0, 2.2).fill(0xffd0a7).stroke({ color: 0x26324c, width: 1.1 });
+    g.ellipse(-side * 1.2, -2, 1, 1.5).fill(0xffe0c2);
     root.addChild(g);
     return root;
   }
 
   drawFallbackFace() {
     const g = new Graphics();
-    g.circle(0, 0, 11).fill(0x17131d);
-    g.circle(0, 0, 11).stroke({ color: 0xff813d, width: 2.6 });
-    g.ellipse(-4, -2, 3.5, 4.2).fill(0xfffaf5);
-    g.ellipse(4, -2, 3.5, 4.2).fill(0xfffaf5);
-    g.circle(-3.3, -1.5, 1.5).fill(0x30323a);
-    g.circle(4.5, -1.5, 1.5).fill(0x30323a);
-    g.roundRect(-3.2, 4, 6.4, 1.8, 1).fill(0xff813d);
+    g.circle(0, 0, 17).fill(0x17131d);
+    g.circle(0, 0, 17).stroke({ color: 0xff813d, width: 3.2 });
+    g.ellipse(-6, -3, 4.8, 5.4).fill(0xfffaf5);
+    g.ellipse(6, -3, 4.8, 5.4).fill(0xfffaf5);
+    g.circle(-5, -2, 1.8).fill(0x30323a);
+    g.circle(6.5, -2, 1.8).fill(0x30323a);
+    g.roundRect(-4.5, 6, 9, 2.5, 1.2).fill(0xff813d);
     return g;
   }
 
@@ -105,10 +87,10 @@ export class Player {
     if (this.faces.happy) {
       this.faceSprite = new Sprite(this.faces.happy);
       this.faceSprite.anchor.set(0.5);
-      this.faceSprite.width = 23;
-      this.faceSprite.height = 23;
-      this.faceSprite.position.set(0, -10);
-      this.faceSprite.zIndex = 4;
+      this.faceSprite.width = 36;
+      this.faceSprite.height = 36;
+      this.faceSprite.position.set(0, 0);
+      this.faceSprite.zIndex = 2;
       this.faceGraphic.visible = false;
       this.sprite.addChild(this.faceSprite);
     }
@@ -133,9 +115,9 @@ export class Player {
     this.weaponHolder.removeChildren().forEach((child) => child.destroy());
     const sprite = new Sprite(texture);
     sprite.anchor.set(0.5);
-    sprite.width = this.equipment === 'sword' ? 14 : 21;
-    sprite.height = this.equipment === 'sword' ? 23 : 16;
-    sprite.position.set(0, -4);
+    sprite.width = this.equipment === 'sword' ? 24 : 30;
+    sprite.height = this.equipment === 'sword' ? 30 : 22;
+    sprite.position.set(this.equipment === 'sword' ? 0 : 2, this.equipment === 'sword' ? -7 : 0);
     this.weaponHolder.addChild(sprite);
   }
 

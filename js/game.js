@@ -1,15 +1,15 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128j';
-import { Input } from './input.js?v=20261128j';
-import { toScreen } from './iso.js?v=20261128j';
-import { World } from './world.js?v=20261128j';
-import { Player } from './player.js?v=20261128j';
-import { Remote } from './remote.js?v=20261128j';
-import { Vehicle } from './vehicle.js?v=20261128j';
-import { drawCar } from './vehicleView.js?v=20261128j';
-import { Fireworks } from './fx.js?v=20261128j';
-import { BombField } from './bombs.js?v=20261128j';
-import { createResidents } from './npc.js?v=20261128j';
+import { CONFIG } from './config.js?v=20261128k';
+import { Input } from './input.js?v=20261128k';
+import { toScreen } from './iso.js?v=20261128k';
+import { World } from './world.js?v=20261128k';
+import { Player } from './player.js?v=20261128k';
+import { Remote } from './remote.js?v=20261128k';
+import { Vehicle } from './vehicle.js?v=20261128k';
+import { drawCar } from './vehicleView.js?v=20261128k';
+import { Fireworks } from './fx.js?v=20261128k';
+import { BombField } from './bombs.js?v=20261128k';
+import { createResidents } from './npc.js?v=20261128k';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;
@@ -47,13 +47,13 @@ export class Game {
   async start() {
     await this.app.init({ resizeTo: window, background: 0x1b1033, antialias: false, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
     const [happyFace, winkFace, surprisedFace, swordArt, blasterArt, palmArt, carArt] = await Promise.all([
-      Assets.load(new URL('../assets/mask-happy.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/mask-wink.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/mask-surprised.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/sword-cartoon.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/blaster-cartoon.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128j', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/mask-happy.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/mask-wink.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/mask-surprised.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/sword-cartoon.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/blaster-cartoon.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128k', import.meta.url).href).catch(() => null),
     ]);
     this.player.setArt({ faces: { happy: happyFace, wink: winkFace, surprised: surprisedFace }, sword: swordArt, blaster: blasterArt });
     if (palmArt) this.world.applyPalmTexture(palmArt);

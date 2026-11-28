@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { toScreen } from './iso.js?v=20261128j';
-import { drawCar } from './vehicleView.js?v=20261128j';
+import { toScreen } from './iso.js?v=20261128k';
+import { drawCar } from './vehicleView.js?v=20261128k';
 
 // Outro jogador real: posição vem da rede e é suavizada. Mostra o carro se estiver dirigindo.
 export class Remote {
