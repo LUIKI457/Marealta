@@ -18,6 +18,7 @@ O convidado não autentica, não carrega os módulos do Supabase/Realtime, não 
 |---|---|---|
 | Andar / dirigir | WASD ou setas | joystick virtual |
 | Entrar ou sair do carro | E | botão contextual perto do carro |
+| Alternar espada e blaster de brinquedo | Q | botão de equipamento |
 | Soltar bomba cartunesca | B | botão BOMBA |
 | Cumprimentar um morador próximo | botão de saudação | botão contextual |
 | Soltar fogos | F | botão de fogos |
@@ -31,6 +32,7 @@ Ao dirigir, W/↑ acelera, S/↓ freia ou dá ré e A/D vira; no celular, o joys
 - Câmera top-down, cidade com bairros, praia, praça, avenida, farol, letreiros de pontos de interesse, vegetação e detalhes procedurais.
 - Quatro moradores locais percorrem rotas fixas e respondem a cumprimentos; não são jogadores online.
 - Carro pessoal com física arcade, colisões e câmera que se afasta em velocidade.
+- Personagem cartoon top-down com rosto de contorno laranja e expressões felizes; braços e mãos separados, espada/blaster visualmente equipáveis com Q ou o botão móvel.
 - O modo autenticado oferece presença, nomes, posição, chat, reconexão e fogos via Supabase Realtime; conta, perfil e posição dependem do projeto Supabase configurado.
 - Multiplayer só existe entre sessões autenticadas conectadas ao mesmo serviço. A sala é única; o carro pessoal só aparece a outros enquanto é dirigido.
 - Posição, chat e fogos são dados enviados pelo cliente, não uma fronteira de segurança contra clientes modificados. Não use esses broadcasts para saldo, inventário ou resultados competitivos.
@@ -39,4 +41,4 @@ Ao dirigir, W/↑ acelera, S/↓ freia ou dá ré e A/D vira; no celular, o joys
 
 ## Testes e verificação
 
-Execute `npm test` com Node.js para rodar os testes de lógica. Nesta atualização ainda não foram verificados visualmente navegador/celular, autenticação Supabase ou multiplayer entre dispositivos; esses fluxos exigem ambiente e contas reais.
+Execute `npm test` com Node.js para rodar os testes de lógica. O carro continua dirigível com WASD/setas no computador ou joystick no celular. Esta entrega é um ZIP de revisão local; não foi publicada no GitHub Pages. Autenticação Supabase e multiplayer entre dispositivos exigem ambiente e contas reais.

@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=20261128i';
+import { CONFIG } from './config.js?v=20261128j';
 
 // Trilhas de moradores seguem os eixos das avenidas principais.
 export const RESIDENT_ROUTES = [

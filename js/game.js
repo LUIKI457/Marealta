@@ -1,15 +1,15 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128i';
-import { Input } from './input.js?v=20261128i';
-import { toScreen } from './iso.js?v=20261128i';
-import { World } from './world.js?v=20261128i';
-import { Player } from './player.js?v=20261128i';
-import { Remote } from './remote.js?v=20261128i';
-import { Vehicle } from './vehicle.js?v=20261128i';
-import { drawCar } from './vehicleView.js?v=20261128i';
-import { Fireworks } from './fx.js?v=20261128i';
-import { BombField } from './bombs.js?v=20261128i';
-import { createResidents } from './npc.js?v=20261128i';
+import { CONFIG } from './config.js?v=20261128j';
+import { Input } from './input.js?v=20261128j';
+import { toScreen } from './iso.js?v=20261128j';
+import { World } from './world.js?v=20261128j';
+import { Player } from './player.js?v=20261128j';
+import { Remote } from './remote.js?v=20261128j';
+import { Vehicle } from './vehicle.js?v=20261128j';
+import { drawCar } from './vehicleView.js?v=20261128j';
+import { Fireworks } from './fx.js?v=20261128j';
+import { BombField } from './bombs.js?v=20261128j';
+import { createResidents } from './npc.js?v=20261128j';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;
@@ -46,16 +46,16 @@ export class Game {
 
   async start() {
     await this.app.init({ resizeTo: window, background: 0x1b1033, antialias: false, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
-    const [playerArt, palmArt, carArt] = await Promise.all([
-      Assets.load(new URL('../assets/player-cartoon-topdown-512.png?v=20261128i', import.meta.url).href)
-        .catch(() => Assets.load(new URL('../assets/player-cartoon-512.png?v=20261128i', import.meta.url).href)).catch(() => null),
-      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128i', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128i', import.meta.url).href).catch(() => null),
+    const [happyFace, winkFace, surprisedFace, swordArt, blasterArt, palmArt, carArt] = await Promise.all([
+      Assets.load(new URL('../assets/mask-happy.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/mask-wink.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/mask-surprised.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/sword-cartoon.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/blaster-cartoon.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128j', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128j', import.meta.url).href).catch(() => null),
     ]);
-    if (playerArt) {
-      const sprite = new Sprite(playerArt); sprite.anchor.set(0.5); sprite.width = 46; sprite.height = 50;
-      this.player.sprite.destroy(); this.player.sprite = sprite;
-    }
+    this.player.setArt({ faces: { happy: happyFace, wink: winkFace, surprised: surprisedFace }, sword: swordArt, blaster: blasterArt });
     if (palmArt) this.world.applyPalmTexture(palmArt);
     if (carArt) {
       const sprite = new Sprite(carArt); sprite.anchor.set(0.5); sprite.width = 60; sprite.height = 62;
@@ -101,6 +101,8 @@ export class Game {
       this.driving = false; this.car.s = 0;
     } else if (this.nearCar) this.driving = true;
   }
+
+  cycleEquipment() { return this.player.cycleEquipment(); }
 
   fireworks() {
     if (this.fxCooldown > 0) return false;
@@ -186,7 +188,7 @@ export class Game {
 
     this.fx.update(dt);
     this.updateDayNight(dt);
-    this.onHud?.({ driving: this.driving, near: this.nearCar, nearPerson: Boolean(this.closestResident), kmh: Math.round(Math.abs(this.car.s) * 12) });
+    this.onHud?.({ driving: this.driving, near: this.nearCar, nearPerson: Boolean(this.closestResident), kmh: Math.round(Math.abs(this.car.s) * 12), equipment: this.player.equipment });
     this.onTick?.(dt);
   }
 

@@ -1,10 +1,10 @@
-import { Game } from './game.js?v=20261128i';
-import { CONFIG } from './config.js?v=20261128i';
-import { shouldUseGuestDemo } from './runtimeMode.js?v=20261128i';
+import { Game } from './game.js?v=20261128j';
+import { CONFIG } from './config.js?v=20261128j';
+import { shouldUseGuestDemo } from './runtimeMode.js?v=20261128j';
 import {
   addChatLine, bindActions, bindPause, hideLogin, offerGuestDemo,
   setHud, setNetStatus, setPlayerName, setupLogout, showLogin, showWorldToast,
-} from './ui.js?v=20261128i';
+} from './ui.js?v=20261128j';
 
 const num = (value) => typeof value === 'number' && Number.isFinite(value);
 const inWorld = (value) => num(value) && value >= 0 && value < CONFIG.mapSize;
@@ -29,7 +29,7 @@ async function startGame({ name, online = false, backend = null, userId = null, 
   if (online) {
     // Estes módulos só são carregados após autenticação: o visitante local não importa
     // o cliente Supabase, não abre canais e não faz qualquer leitura/escrita remota.
-    const { Network } = await import('./network.js?v=20261128i');
+    const { Network } = await import('./network.js?v=20261128j');
     const lastFx = new Map();
     net = new Network({
       onStatus: setNetStatus,
@@ -63,8 +63,10 @@ async function startGame({ name, online = false, backend = null, userId = null, 
     const greeting = game.greetResident();
     if (greeting) showWorldToast(greeting);
   };
+  const equip = () => showWorldToast(`${game.cycleEquipment()} equipado`);
   const actions = bindActions({
     onCar: () => game.toggleCar(),
+    onEquip: equip,
     onFx: fire,
     onBomb: () => { if (game.bomb()) showWorldToast('Bomba de desenho armada — sai de perto!'); },
     onTalk: greet,
@@ -91,6 +93,7 @@ async function startGame({ name, online = false, backend = null, userId = null, 
     }
     if (pause.isOpen()) return;
     if (key === 'e') game.toggleCar();
+    else if (key === 'q') equip();
     else if (key === 'g') greet();
     else if (key === 'f') fire();
     else if (key === 'b') { if (game.bomb()) showWorldToast('Bomba de desenho armada — sai de perto!'); }
@@ -118,7 +121,7 @@ async function main() {
   }
 
   // Backend e credenciais só entram no grafo de módulos do modo autenticado.
-  const backend = await import('./backend.js?v=20261128i');
+  const backend = await import('./backend.js?v=20261128j');
   let { data: { session } } = await backend.supabase.auth.getSession();
   if (!session) session = await showLogin({ signIn: backend.signIn, signUp: backend.signUp });
   const user = session.user;

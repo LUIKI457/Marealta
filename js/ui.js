@@ -49,26 +49,33 @@ export function setPlayerName(name, mode = '') {
 }
 
 let lastHud = '';
-export function setHud({ driving, near, nearPerson, kmh }) {
-  const signature = `${driving}|${near}|${nearPerson}|${kmh}`;
+export function setHud({ driving, near, nearPerson, kmh, equipment = 'sword' }) {
+  const signature = `${driving}|${near}|${nearPerson}|${kmh}|${equipment}`;
   if (signature === lastHud) return;
   lastHud = signature;
   const car = $('btn-car');
   car.hidden = !(driving || near);
   car.textContent = driving ? '↗' : '🚗';
   car.setAttribute('aria-label', driving ? 'Sair do carro' : 'Entrar no carro');
+  const sword = equipment === 'sword';
+  $('equip-icon').textContent = sword ? '⚔️' : '🔫';
+  $('equip-label').textContent = sword ? 'ESPADA' : 'BLASTER';
+  $('btn-equip').setAttribute('aria-label', `Equipamento atual: ${sword ? 'espada' : 'blaster'}. Toque para trocar.`);
+  $('btn-equip').hidden = driving;
   $('btn-talk').hidden = !nearPerson;
   $('speed').hidden = !driving;
   $('speed').textContent = `${kmh} km/h`;
 }
 
-export function bindActions({ onCar, onFx, onBomb, onTalk, onSendChat }) {
+export function bindActions({ onCar, onEquip, onFx, onBomb, onTalk, onSendChat }) {
   $('btn-chat').hidden = false;
+  $('btn-equip').hidden = false;
   $('btn-fx').hidden = false;
   $('btn-bomb').hidden = false;
   $('chat').hidden = false;
   const press = (id, fn) => $(id).addEventListener('click', fn);
   press('btn-car', onCar);
+  press('btn-equip', onEquip);
   press('btn-fx', onFx);
   press('btn-bomb', onBomb);
   press('btn-talk', onTalk);
