@@ -4,13 +4,13 @@ Jogo social de exploração em uma cidade tropical brasileira, colorida e isomé
 
 ## Jogar no GitHub Pages
 
-O repositório deve estar público. No GitHub, abra **Settings → Pages**, selecione o branch `main` e a pasta `/ (root)`, e salve. O endereço segue o formato `https://SEU-USUARIO.github.io/NOME-DO-REPO/`. No Pages, entrar na cidade online continua exigindo autenticação Supabase.
+O repositório deve estar público. No GitHub, abra **Settings → Pages**, selecione o branch `main` e a pasta `/ (root)`, e salve. O endereço segue o formato `https://SEU-USUARIO.github.io/NOME-DO-REPO/`. Na tela inicial, escolha **Jogar demo como convidado · sem conta** para entrar sem autenticação. Para a cidade online compartilhada, use login Supabase.
 
 ## Testar localmente como visitante
 
-O modo visitante é exclusivamente para desenvolvimento local e não é um bypass de login. Com Node.js ou Python instalado, na raiz do repositório rode `python3 -m http.server 8000` e abra `http://localhost:8000/?guest=1` (Windows também pode usar `py -m http.server 8000`). O atalho de visitante só aparece em hosts de desenvolvimento local; o modo só é ativado com `?guest=1` em `localhost`, `127.0.0.1` ou `::1`.
+O modo convidado também pode ser iniciado localmente. Com Node.js ou Python instalado, na raiz do repositório rode `python3 -m http.server 8000` e abra `http://localhost:8000/?guest=1` (Windows também pode usar `py -m http.server 8000`).
 
-O visitante não autentica, não carrega os módulos do Supabase/Realtime, não transmite nem salva posição, e não tem multiplayer real. Chat e fogos funcionam apenas localmente nessa sessão. No domínio público, acrescentar `?guest=1` não libera a cidade: o fluxo autenticado permanece obrigatório. A sessão não é persistida.
+O convidado não autentica, não carrega os módulos do Supabase/Realtime, não transmite nem salva posição, e não tem multiplayer real. Chat e fogos funcionam apenas localmente nessa sessão. O parâmetro `?guest=1` abre somente essa demo sem privilégios; remover o parâmetro volta à tela de entrada. A sessão não é persistida.
 
 ## Controles
 

@@ -16,7 +16,9 @@ export function showLogin({ signIn, signUp }) {
         const { data, error } = await fn(email, pass);
         if (error) return msg(error.message, 'error');
         if (data.session) return resolve(data.session);
-        msg(isSignup ? 'Conta criada. Confirme o e-mail e depois entre.' : 'Não foi possível entrar.', 'success');
+        msg(isSignup
+          ? 'Conta criada. Confirme o e-mail e depois entre.'
+          : 'O Supabase não retornou uma sessão. Se acabou de criar a conta, confirme o e-mail e tente entrar novamente. Você também pode jogar a demo sem conta.', isSignup ? 'success' : 'error');
       } catch (error) {
         msg(error?.message || 'Sem conexão. Tente novamente.', 'error');
       }
@@ -26,10 +28,10 @@ export function showLogin({ signIn, signUp }) {
   });
 }
 
-export function offerLocalVisitor(onVisit, enabled) {
+export function offerGuestDemo(onVisit) {
   const button = $('btn-visitor');
-  button.hidden = !enabled;
-  if (enabled) button.onclick = onVisit;
+  button.hidden = false;
+  button.onclick = onVisit;
 }
 
 export function hideLogin() { $('auth').hidden = true; }
@@ -37,7 +39,7 @@ export function hideLogin() { $('auth').hidden = true; }
 export function setNetStatus(status) {
   const el = $('net');
   el.dataset.status = status;
-  el.textContent = ({ online: 'Online', reconnecting: 'Reconectando', offline: 'Offline', local: 'Teste local' })[status] ?? '';
+  el.textContent = ({ online: 'Online', reconnecting: 'Reconectando', offline: 'Offline', local: 'Demo local' })[status] ?? '';
   el.setAttribute('aria-label', `Conexão: ${el.textContent}`);
 }
 

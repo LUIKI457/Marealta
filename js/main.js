@@ -1,15 +1,15 @@
 import { Game } from './game.js';
 import { CONFIG } from './config.js';
-import { isLocalDevelopmentHost, shouldUseLocalVisitor } from './runtimeMode.js';
+import { shouldUseGuestDemo } from './runtimeMode.js';
 import {
-  addChatLine, bindActions, bindPause, hideLogin, offerLocalVisitor,
+  addChatLine, bindActions, bindPause, hideLogin, offerGuestDemo,
   setHud, setNetStatus, setPlayerName, setupLogout, showLogin, showWorldToast,
 } from './ui.js';
 
 const num = (value) => typeof value === 'number' && Number.isFinite(value);
 const inWorld = (value) => num(value) && value >= 0 && value < CONFIG.mapSize;
 
-function localVisitorUrl() {
+function guestDemoUrl() {
   const url = new URL(location.href);
   url.searchParams.set('guest', '1');
   location.assign(url);
@@ -20,7 +20,7 @@ async function startGame({ name, online = false, backend = null, userId = null, 
   const game = new Game();
   await game.start();
   game.onHud = setHud;
-  setPlayerName(name, online ? 'CIDADE ONLINE' : 'SESSÃO LOCAL');
+  setPlayerName(name, online ? 'CIDADE ONLINE' : 'DEMO · SEM CONTA');
   setNetStatus(online ? 'reconnecting' : 'local');
   if (character && num(character.pos_x) && num(character.pos_y)) game.setSpawn(character.pos_x, character.pos_y);
 
@@ -108,10 +108,9 @@ async function startGame({ name, online = false, backend = null, userId = null, 
 }
 
 async function main() {
-  const localHost = isLocalDevelopmentHost(location.hostname);
-  offerLocalVisitor(localVisitorUrl, localHost);
-  if (shouldUseLocalVisitor(location.hostname, location.search)) {
-    await startGame({ name: 'Visitante', online: false });
+  offerGuestDemo(guestDemoUrl);
+  if (shouldUseGuestDemo(location.search)) {
+    await startGame({ name: 'Convidado', online: false });
     return;
   }
 
