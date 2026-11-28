@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { toScreen } from './iso.js';
-import { RESIDENT_ROUTES } from './mapgen.js';
+import { toScreen } from './iso.js?v=20261128c';
+import { RESIDENT_ROUTES } from './mapgen.js?v=20261128c';
 
 // Moradores locais (NPCs), deliberadamente distintos dos jogadores remotos.
 // Rotas fixas em ruas evitam colisões caras e deixam o bairro com movimento.

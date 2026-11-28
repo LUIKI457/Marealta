@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
-import { CONFIG } from './config.js';
-import { screenDirToWorld, toScreen } from './iso.js';
+import { CONFIG } from './config.js?v=20261128c';
+import { screenDirToWorld, toScreen } from './iso.js?v=20261128c';
 
 export class Player {
   constructor(x, y) {

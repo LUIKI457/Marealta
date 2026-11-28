@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=20261128c';
 const { w, h } = CONFIG.tile;
 
 // Mundo (tiles) -> tela isométrica

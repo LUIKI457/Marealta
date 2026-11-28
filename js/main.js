@@ -1,10 +1,10 @@
-import { Game } from './game.js';
-import { CONFIG } from './config.js';
-import { shouldUseGuestDemo } from './runtimeMode.js';
+import { Game } from './game.js?v=20261128c';
+import { CONFIG } from './config.js?v=20261128c';
+import { shouldUseGuestDemo } from './runtimeMode.js?v=20261128c';
 import {
   addChatLine, bindActions, bindPause, hideLogin, offerGuestDemo,
   setHud, setNetStatus, setPlayerName, setupLogout, showLogin, showWorldToast,
-} from './ui.js';
+} from './ui.js?v=20261128c';
 
 const num = (value) => typeof value === 'number' && Number.isFinite(value);
 const inWorld = (value) => num(value) && value >= 0 && value < CONFIG.mapSize;
@@ -28,7 +28,7 @@ async function startGame({ name, online = false, backend = null, userId = null, 
   if (online) {
     // Estes módulos só são carregados após autenticação: o visitante local não importa
     // o cliente Supabase, não abre canais e não faz qualquer leitura/escrita remota.
-    const { Network } = await import('./network.js');
+    const { Network } = await import('./network.js?v=20261128c');
     const lastFx = new Map();
     net = new Network({
       onStatus: setNetStatus,
@@ -115,7 +115,7 @@ async function main() {
   }
 
   // Backend e credenciais só entram no grafo de módulos do modo autenticado.
-  const backend = await import('./backend.js');
+  const backend = await import('./backend.js?v=20261128c');
   let { data: { session } } = await backend.supabase.auth.getSession();
   if (!session) session = await showLogin({ signIn: backend.signIn, signUp: backend.signUp });
   const user = session.user;

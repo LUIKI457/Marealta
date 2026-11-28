@@ -1,4 +1,4 @@
-import { toScreen } from './iso.js';
+import { toScreen } from './iso.js?v=20261128c';
 
 // Desenha o carro (relativo à origem do Graphics, que fica no centro do carro).
 export function drawCar(g, a, color) {

@@ -1,14 +1,14 @@
 import { Application, Container, Graphics } from 'pixi.js';
-import { CONFIG } from './config.js';
-import { Input } from './input.js';
-import { toScreen } from './iso.js';
-import { World } from './world.js';
-import { Player } from './player.js';
-import { Remote } from './remote.js';
-import { Vehicle } from './vehicle.js';
-import { drawCar } from './vehicleView.js';
-import { Fireworks } from './fx.js';
-import { createResidents } from './npc.js';
+import { CONFIG } from './config.js?v=20261128c';
+import { Input } from './input.js?v=20261128c';
+import { toScreen } from './iso.js?v=20261128c';
+import { World } from './world.js?v=20261128c';
+import { Player } from './player.js?v=20261128c';
+import { Remote } from './remote.js?v=20261128c';
+import { Vehicle } from './vehicle.js?v=20261128c';
+import { drawCar } from './vehicleView.js?v=20261128c';
+import { Fireworks } from './fx.js?v=20261128c';
+import { createResidents } from './npc.js?v=20261128c';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;

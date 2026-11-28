@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { toScreen } from './iso.js';
+import { toScreen } from './iso.js?v=20261128c';
 
 const COLORS = [0xff5d8f, 0xffd166, 0x06d6a0, 0x4cc9f0, 0xb388ff, 0xff9f1c];
 

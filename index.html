@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123d50" />
   <meta name="description" content="Maré Alta — uma cidade litorânea brasileira para passear, dirigir e encontrar gente." />
   <title>Maré Alta — cidade aberta, mar por perto</title>
-  <link rel="stylesheet" href="./css/game.css" />
+  <link rel="stylesheet" href="./css/game.css?v=20261128c" />
   <script type="importmap">
   { "imports": {
       "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.5.0/dist/pixi.min.mjs",
@@ -20,11 +20,11 @@
   <header id="hud" aria-label="Estado do jogo">
     <div class="hud-brand">
       <span class="brand-mark brand-mark-small" aria-hidden="true"><i></i><b></b></span>
-      <span class="brand-lockup"><strong>MARÉ ALTA</strong><small>CIDADE ABERTA · LITORAL BR</small></span>
+      <span class="brand-lockup"><strong>MARÉ ALTA</strong></span>
     </div>
     <div class="hud-center">
       <span class="status-pill"><i class="status-dot"></i><span id="net" data-status="offline" aria-label="Conexão: Offline">Offline</span></span>
-      <span id="player-chip"><span class="player-avatar">●</span><span><strong id="player-name">Visitante</strong><small id="player-mode">—</small></span></span>
+      <span id="player-chip"><span class="player-avatar">●</span><span><strong id="player-name">Convidado</strong><small id="player-mode">—</small></span></span>
     </div>
     <div class="hud-right">
       <span class="clock-pill"><span class="clock-sun" aria-hidden="true">◷</span><span id="hud-clock">--:--</span></span>
@@ -33,13 +33,12 @@
     </div>
   </header>
 
-  <div id="world-caption" aria-hidden="true"><span class="caption-dot"></span> BAIRRO DA ENSEADA <span class="caption-sep">/</span> LIVRE PARA EXPLORAR</div>
   <div id="speed" class="speed-pill" hidden></div>
-  <div id="hint" class="control-hint"><span id="hint-desktop">WASD / setas mover <b>·</b> E carro <b>·</b> G cumprimentar <b>·</b> F fogos <b>·</b> T chat <b>·</b> Esc pausa</span><span id="hint-mobile">Joystick para mover/dirigir <b>·</b> botões à direita</span></div>
+  <div id="hint" class="control-hint"><span id="hint-desktop">WASD mover · E carro · G oi · F fogos · T chat · Esc pausa</span><span id="hint-mobile">Joystick move · botões de ação à direita</span></div>
   <div id="world-toast" class="world-toast" role="status" aria-live="polite" hidden></div>
 
   <section id="chat" aria-label="Chat da cidade" hidden>
-    <div class="chat-heading"><span>FREQUÊNCIA DA ENSEADA</span><span class="chat-live-dot"></span></div>
+    <div class="chat-heading"><span>CHAT DA CIDADE</span><span class="chat-live-dot"></span></div>
     <div id="chat-log" aria-live="polite"></div>
     <input id="chat-input" maxlength="140" placeholder="Diga alguma coisa…" aria-label="Mensagem do chat" hidden />
   </section>
@@ -58,22 +57,26 @@
     <div class="entry-card">
       <div class="entry-brand">
         <span class="brand-mark brand-mark-large" aria-hidden="true"><i></i><b></b></span>
-        <span class="eyebrow">UM PEDAÇO DE VERÃO, SEM HORA PRA IR</span>
+        <span class="eyebrow">JOGO SOCIAL · MUNDO ABERTO</span>
       </div>
       <h1 id="entry-title">Maré <em>Alta</em></h1>
-      <p class="entry-lead">Encontre seu canto na cidade.</p>
-      <p class="entry-copy">Uma enseada brasileira de ruas quentes, mar azul e histórias que acontecem quando a gente se encontra.</p>
+      <p class="entry-lead">Uma cidade inteira pra explorar.</p>
       <div class="entry-form">
-        <label class="field-label" for="auth-email">Seu e-mail</label>
-        <input id="auth-email" type="email" placeholder="voce@exemplo.com" autocomplete="email" />
-        <label class="field-label" for="auth-pass">Senha</label>
-        <input id="auth-pass" type="password" placeholder="Pelo menos 6 caracteres" autocomplete="current-password" />
-        <button id="btn-login" class="primary-button" type="button"><span>Entrar na cidade</span><b aria-hidden="true">↗</b></button>
-        <button id="btn-signup" class="secondary-button" type="button">Criar minha conta</button>
-        <button id="btn-visitor" class="visitor-button" type="button">Jogar demo como convidado · sem conta <span>↗</span></button>
-        <p id="auth-msg" role="status" aria-live="polite"></p>
+        <button id="btn-visitor" class="primary-button play-now" type="button"><span>▶ &nbsp; JOGAR DEMO</span><b aria-hidden="true">↗</b></button>
+        <details class="account-details">
+          <summary>Entrar online ou criar conta</summary>
+          <div class="account-form">
+            <label class="field-label" for="auth-email">E-mail</label>
+            <input id="auth-email" type="email" placeholder="voce@exemplo.com" autocomplete="email" />
+            <label class="field-label" for="auth-pass">Senha</label>
+            <input id="auth-pass" type="password" placeholder="Pelo menos 6 caracteres" autocomplete="current-password" />
+            <button id="btn-login" class="secondary-button" type="button">Entrar na cidade online</button>
+            <button id="btn-signup" class="secondary-button" type="button">Criar conta</button>
+            <p id="auth-msg" role="status" aria-live="polite"></p>
+          </div>
+        </details>
       </div>
-      <div class="entry-footnote"><span class="entry-lock" aria-hidden="true">⌑</span> Entre na cidade online com uma conta ou explore a demo local, sem cadastro e sem salvar progresso.</div>
+      <div class="entry-footnote"><span class="entry-lock" aria-hidden="true">⌑</span> Demo sem cadastro · progresso não salvo</div>
     </div>
     <div class="entry-landscape" aria-hidden="true">
       <div class="sun-disc"></div><div class="farol-shape"><i></i></div>
@@ -94,6 +97,6 @@
     </div>
   </section>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=20261128c"></script>
 </body>
 </html>
