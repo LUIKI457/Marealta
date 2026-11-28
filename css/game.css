@@ -268,3 +268,17 @@ body:not(.playing) #stick { display: none !important; }
   box-shadow: 0 8px 0 #27304d; color: #fff7d5;
 }
 .pause-card h2 { color: #fff1a1; text-shadow: 2px 3px 0 #27304d; }
+
+.story-panel {
+  position: fixed; z-index: 5; top: 96px; left: 50%; width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%); padding: 9px 13px; border: 3px solid #27304d; border-radius: 12px;
+  background: #fff0a9; color: #302a46; box-shadow: 4px 5px 0 #27304d; pointer-events: none;
+}
+.story-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #d85056; font-size: 9px; font-weight: 1000; letter-spacing: .12em; }
+.story-title b { color: #302a46; white-space: nowrap; }
+.story-panel p { margin: 3px 0 0; font-size: 12px; font-weight: 900; line-height: 1.35; }
+@media (max-width: 760px) {
+  .story-panel { top: 91px; width: min(320px, calc(100vw - 28px)); padding: 7px 10px; }
+  .story-panel p { font-size: 11px; }
+  #chat { top: 174px; }
+}

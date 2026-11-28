@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128k';
-import { screenDirToWorld, toScreen } from './iso.js?v=20261128k';
+import { CONFIG } from './config.js?v=20261128m';
+import { screenDirToWorld, toScreen } from './iso.js?v=20261128m';
 
 const ITEMS = ['sword', 'blaster'];
 const ITEM_LABELS = { sword: 'ESPADA', blaster: 'BLASTER' };
@@ -12,9 +12,9 @@ export class Player {
     this.sprite = new Container();
     this.sprite.sortableChildren = true;
     this.equipment = 'sword';
-    this.faces = {};
     this.expressionIndex = 0;
     this.expressionTimer = 2.4;
+    this.faces = {};
     this.weaponTextures = {};
 
     const shadow = new Graphics();
@@ -29,14 +29,17 @@ export class Player {
     this.rightHand.zIndex = 1;
     this.sprite.addChild(this.rightHand);
 
-    this.faceGraphic = this.drawFallbackFace();
+    this.faceGraphic = this.drawEmojiFace('happy');
     this.faceGraphic.zIndex = 2;
     this.sprite.addChild(this.faceGraphic);
-
     this.faceSprite = null;
+    this.expressionOverlay = new Graphics();
+    this.expressionOverlay.zIndex = 3;
+    this.sprite.addChild(this.expressionOverlay);
+
     this.weaponHolder = new Container();
     this.weaponHolder.position.set(24, 2);
-    this.weaponHolder.zIndex = 3;
+    this.weaponHolder.zIndex = 4;
     this.sprite.addChild(this.weaponHolder);
     this.drawFallbackWeapon();
   }
@@ -52,15 +55,33 @@ export class Player {
     return root;
   }
 
-  drawFallbackFace() {
-    const g = new Graphics();
-    g.circle(0, 0, 17).fill(0x17131d);
-    g.circle(0, 0, 17).stroke({ color: 0xff813d, width: 3.2 });
-    g.ellipse(-6, -3, 4.8, 5.4).fill(0xfffaf5);
-    g.ellipse(6, -3, 4.8, 5.4).fill(0xfffaf5);
-    g.circle(-5, -2, 1.8).fill(0x30323a);
-    g.circle(6.5, -2, 1.8).fill(0x30323a);
-    g.roundRect(-4.5, 6, 9, 2.5, 1.2).fill(0xff813d);
+  drawEmojiFace(expression = 'happy', g = new Graphics()) {
+    g.clear();
+    g.circle(0, 0, 19).fill({ color: 0x173d50, alpha: 0.22 });
+    g.circle(0, 0, 17.5).fill(0x24546a);
+    g.circle(0, 0, 15.5).fill(0xffca58);
+    g.circle(0, 0, 15.5).stroke({ color: 0x24546a, width: 2.2 });
+    g.ellipse(-5, -8, 5.5, 2.2).fill({ color: 0xfff3bb, alpha: 0.62 });
+
+    if (expression === 'wink') {
+      g.ellipse(-5, -3, 2.5, 3.8).fill(0x29364e);
+      g.circle(-5.8, -4.2, 0.85).fill(0xffffff);
+      g.moveTo(2, -1).quadraticCurveTo(5, 1, 8, -1).stroke({ color: 0x29364e, width: 2.2, cap: 'round' });
+    } else {
+      const eyeHeight = expression === 'surprised' ? 4.4 : 3.8;
+      g.ellipse(-5, -3, 2.7, eyeHeight).fill(0x29364e);
+      g.ellipse(5, -3, 2.7, eyeHeight).fill(0x29364e);
+      g.circle(-5.8, -4.2, 0.85).fill(0xffffff);
+      g.circle(4.2, -4.2, 0.85).fill(0xffffff);
+    }
+
+    g.ellipse(-9, 3, 1.8, 1.1).fill({ color: 0xf17c83, alpha: 0.68 });
+    g.ellipse(9, 3, 1.8, 1.1).fill({ color: 0xf17c83, alpha: 0.68 });
+    if (expression === 'surprised') {
+      g.ellipse(0, 6, 2.1, 2.7).fill(0x8f4354);
+    } else {
+      g.moveTo(-5, 4).quadraticCurveTo(0, 10, 5, 4).stroke({ color: 0x8f4354, width: 2, cap: 'round' });
+    }
     return g;
   }
 
@@ -87,9 +108,8 @@ export class Player {
     if (this.faces.happy) {
       this.faceSprite = new Sprite(this.faces.happy);
       this.faceSprite.anchor.set(0.5);
-      this.faceSprite.width = 36;
-      this.faceSprite.height = 36;
-      this.faceSprite.position.set(0, 0);
+      this.faceSprite.width = 38;
+      this.faceSprite.height = 38;
       this.faceSprite.zIndex = 2;
       this.faceGraphic.visible = false;
       this.sprite.addChild(this.faceSprite);
@@ -98,8 +118,21 @@ export class Player {
   }
 
   setExpression(name) {
-    const texture = this.faces[name];
-    if (texture && this.faceSprite) this.faceSprite.texture = texture;
+    if (this.faces[name] && this.faceSprite) {
+      this.faceSprite.texture = this.faces[name];
+      this.expressionOverlay.clear();
+      return;
+    }
+    if (!this.faceSprite) {
+      this.drawEmojiFace(name, this.faceGraphic);
+      return;
+    }
+    this.expressionOverlay.clear();
+    if (name === 'wink') {
+      this.expressionOverlay.moveTo(3, -3).quadraticCurveTo(7, 0, 11, -3).stroke({ color: 0x29364e, width: 2.2, cap: 'round' });
+    } else if (name === 'surprised') {
+      this.expressionOverlay.ellipse(1, 8, 2.3, 3).fill(0x6a264a).stroke({ color: 0x29364e, width: 1 });
+    }
   }
 
   cycleEquipment() {

@@ -1,10 +1,10 @@
-import { Game } from './game.js?v=20261128k';
-import { CONFIG } from './config.js?v=20261128k';
-import { shouldUseGuestDemo } from './runtimeMode.js?v=20261128k';
+import { Game } from './game.js?v=20261128m';
+import { CONFIG } from './config.js?v=20261128m';
+import { shouldUseGuestDemo } from './runtimeMode.js?v=20261128m';
 import {
   addChatLine, bindActions, bindPause, hideLogin, offerGuestDemo,
   setHud, setNetStatus, setPlayerName, setupLogout, showLogin, showWorldToast,
-} from './ui.js?v=20261128k';
+} from './ui.js?v=20261128m';
 
 const num = (value) => typeof value === 'number' && Number.isFinite(value);
 const inWorld = (value) => num(value) && value >= 0 && value < CONFIG.mapSize;
@@ -15,12 +15,13 @@ function guestDemoUrl() {
   location.assign(url);
 }
 
-async function startGame({ name, online = false, backend = null, userId = null, character = null }) {
+async function startGame({ name, online = false, backend = null, userId = null, character = null, storyMode = false }) {
   hideLogin();
   document.body.classList.add('playing');
-  const game = new Game();
+  const game = new Game({ storyMode });
   await game.start();
   game.onHud = setHud;
+  game.onStory = (message) => showWorldToast(message);
   setPlayerName(name, online ? 'CIDADE ONLINE' : 'DEMO · SEM CONTA');
   setNetStatus(online ? 'reconnecting' : 'local');
   if (character && num(character.pos_x) && num(character.pos_y)) game.setSpawn(character.pos_x, character.pos_y);
@@ -29,7 +30,7 @@ async function startGame({ name, online = false, backend = null, userId = null, 
   if (online) {
     // Estes módulos só são carregados após autenticação: o visitante local não importa
     // o cliente Supabase, não abre canais e não faz qualquer leitura/escrita remota.
-    const { Network } = await import('./network.js?v=20261128k');
+    const { Network } = await import('./network.js?v=20261128m');
     const lastFx = new Map();
     net = new Network({
       onStatus: setNetStatus,
@@ -115,13 +116,22 @@ async function startGame({ name, online = false, backend = null, userId = null, 
 
 async function main() {
   offerGuestDemo(guestDemoUrl);
+  document.getElementById('btn-story-start').addEventListener('click', () => {
+    const button = document.getElementById('btn-story-start');
+    button.disabled = true;
+    startGame({ name: 'Convidado', online: false, storyMode: true }).catch((error) => {
+      console.error('Falha ao iniciar modo história', error);
+      button.disabled = false;
+      showWorldToast('Não deu para iniciar. Recarregue a página e tente de novo.');
+    });
+  });
   if (shouldUseGuestDemo(location.search)) {
     await startGame({ name: 'Convidado', online: false });
     return;
   }
 
   // Backend e credenciais só entram no grafo de módulos do modo autenticado.
-  const backend = await import('./backend.js?v=20261128k');
+  const backend = await import('./backend.js?v=20261128m');
   let { data: { session } } = await backend.supabase.auth.getSession();
   if (!session) session = await showLogin({ signIn: backend.signIn, signUp: backend.signUp });
   const user = session.user;

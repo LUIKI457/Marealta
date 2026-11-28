@@ -49,8 +49,8 @@ export function setPlayerName(name, mode = '') {
 }
 
 let lastHud = '';
-export function setHud({ driving, near, nearPerson, kmh, equipment = 'sword' }) {
-  const signature = `${driving}|${near}|${nearPerson}|${kmh}|${equipment}`;
+export function setHud({ driving, near, nearPerson, nearStoryGuide = false, kmh, equipment = 'sword', storyActive = false, storyObjective = '', storyStage = 0 }) {
+  const signature = `${driving}|${near}|${nearPerson}|${nearStoryGuide}|${kmh}|${equipment}|${storyActive}|${storyObjective}|${storyStage}`;
   if (signature === lastHud) return;
   lastHud = signature;
   const car = $('btn-car');
@@ -62,9 +62,17 @@ export function setHud({ driving, near, nearPerson, kmh, equipment = 'sword' }) 
   $('equip-label').textContent = sword ? 'ESPADA' : 'BLASTER';
   $('btn-equip').setAttribute('aria-label', `Equipamento atual: ${sword ? 'espada' : 'blaster'}. Toque para trocar.`);
   $('btn-equip').hidden = driving;
-  $('btn-talk').hidden = !nearPerson;
+  $('btn-talk').hidden = !(nearPerson || nearStoryGuide);
+  $('btn-talk').setAttribute('aria-label', nearStoryGuide ? 'Conversar com Duda' : 'Cumprimentar morador próximo');
+  $('btn-talk').querySelector('small').textContent = nearStoryGuide ? 'FALAR' : 'OI!';
   $('speed').hidden = !driving;
   $('speed').textContent = `${kmh} km/h`;
+  const panel = $('story-panel');
+  panel.hidden = !storyActive;
+  if (storyActive) {
+    $('story-objective').textContent = storyObjective;
+    $('story-step').textContent = storyStage >= 4 ? '4/4' : `${Math.max(1, storyStage + 1)}/4`;
+  }
 }
 
 export function bindActions({ onCar, onEquip, onFx, onBomb, onTalk, onSendChat }) {

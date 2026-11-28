@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { toScreen } from './iso.js?v=20261128k';
+import { toScreen } from './iso.js?v=20261128m';
 
 // Brinquedos de desenho animado: servem para criar caos e empurrões, sem dano realista.
 function star(g, x, y, radius, inner, color) {

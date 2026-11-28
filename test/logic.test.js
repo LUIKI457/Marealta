@@ -5,6 +5,7 @@ import { Vehicle } from '../js/vehicle.js';
 import { CONFIG } from '../js/config.js';
 import { shouldUseGuestDemo } from '../js/runtimeMode.js';
 import { shadeColor } from '../js/colorUtils.js';
+import { StoryQuest, STORY_GUIDE, STORY_LIGHTHOUSE, STORY_SHELL } from '../js/story.js';
 
 const m = generateMap();
 const solidAt = (x, y) => {
@@ -41,6 +42,24 @@ t('clarear cores dos telhados mantém RGB dentro do limite aceito pelo PixiJS', 
 t('pontos de referência ficam em tiles transitáveis', () => {
   assert.equal(LANDMARKS.length, 3);
   for (const point of LANDMARKS) assert.ok(!solidAt(point.x, point.y), point.title);
+});
+t('Duda, concha e ponto de entrega da missão ficam em tiles transitáveis', () => {
+  for (const point of [STORY_GUIDE, STORY_SHELL, STORY_LIGHTHOUSE]) assert.ok(!solidAt(point.x, point.y));
+});
+t('história exige falar com Duda, buscar a concha, ir ao Farol e voltar', () => {
+  const quest = new StoryQuest();
+  assert.equal(quest.stage, 0);
+  assert.equal(quest.interact(1, 1), null);
+  assert.equal(quest.interact(STORY_GUIDE.x, STORY_GUIDE.y).startsWith('Duda:'), true);
+  assert.equal(quest.stage, 1);
+  assert.equal(quest.update(STORY_SHELL.x, STORY_SHELL.y).startsWith('Concha'), true);
+  assert.equal(quest.stage, 2);
+  assert.equal(quest.update(STORY_LIGHTHOUSE.x, STORY_LIGHTHOUSE.y).startsWith('A concha'), true);
+  assert.equal(quest.stage, 3);
+  assert.equal(quest.interact(STORY_GUIDE.x, STORY_GUIDE.y).includes('Missão completa'), true);
+  assert.equal(quest.stage, 4);
+  assert.equal(quest.complete, true);
+  assert.equal(quest.target, null);
 });
 t('nenhum prédio/poste/palmeira bloqueia o spawn nem as ruas principais', () => {
   for (let x = 6; x < 42; x++) assert.ok(!solidAt(x + 0.5, 24.5), `rua y=24 bloqueada em x=${x}`);

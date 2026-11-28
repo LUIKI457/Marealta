@@ -1,8 +1,8 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128k';
-import { toScreen } from './iso.js?v=20261128k';
-import { generateMap, LANDMARKS } from './mapgen.js?v=20261128k';
-import { shadeColor } from './colorUtils.js?v=20261128k';
+import { CONFIG } from './config.js?v=20261128m';
+import { toScreen } from './iso.js?v=20261128m';
+import { generateMap, LANDMARKS } from './mapgen.js?v=20261128m';
+import { shadeColor } from './colorUtils.js?v=20261128m';
 
 const PALETTE = [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0];
 

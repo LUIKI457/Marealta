@@ -1,21 +1,22 @@
-import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128k';
-import { Input } from './input.js?v=20261128k';
-import { toScreen } from './iso.js?v=20261128k';
-import { World } from './world.js?v=20261128k';
-import { Player } from './player.js?v=20261128k';
-import { Remote } from './remote.js?v=20261128k';
-import { Vehicle } from './vehicle.js?v=20261128k';
-import { drawCar } from './vehicleView.js?v=20261128k';
-import { Fireworks } from './fx.js?v=20261128k';
-import { BombField } from './bombs.js?v=20261128k';
-import { createResidents } from './npc.js?v=20261128k';
+import { Application, Assets, Container, Graphics, Sprite, Text } from 'pixi.js';
+import { CONFIG } from './config.js?v=20261128m';
+import { Input } from './input.js?v=20261128m';
+import { toScreen } from './iso.js?v=20261128m';
+import { World } from './world.js?v=20261128m';
+import { Player } from './player.js?v=20261128m';
+import { Remote } from './remote.js?v=20261128m';
+import { Vehicle } from './vehicle.js?v=20261128m';
+import { drawCar } from './vehicleView.js?v=20261128m';
+import { Fireworks } from './fx.js?v=20261128m';
+import { BombField } from './bombs.js?v=20261128m';
+import { createResidents, StoryGuide } from './npc.js?v=20261128m';
+import { StoryQuest, STORY_GUIDE, STORY_LIGHTHOUSE, STORY_SHELL } from './story.js?v=20261128m';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;
 
 export class Game {
-  constructor() {
+  constructor({ storyMode = false } = {}) {
     this.app = new Application();
     this.camera = new Container();
     this.entities = new Container();
@@ -34,6 +35,24 @@ export class Game {
     this.fx = new Fireworks();
     this.bombs = new BombField();
     this.residents = createResidents();
+    this.story = storyMode ? new StoryQuest() : null;
+    this.onStory = null;
+    this.storyGuide = new StoryGuide(STORY_GUIDE.x, STORY_GUIDE.y);
+    this.questMarker = new Container();
+    this.questMarker.zIndex = 10000;
+    const markerG = new Graphics();
+    markerG.circle(0, 0, 15).fill({ color: 0x26304d, alpha: 0.9 });
+    markerG.circle(0, 0, 15).stroke({ color: 0xffe36b, width: 3 });
+    markerG.poly([0, 20, -6, 11, 6, 11]).fill(0xffe36b);
+    this.questMarkerLabel = new Text({ text: '!', style: { fontFamily: 'system-ui', fontSize: 18, fontWeight: '900', fill: 0xfff5c2, stroke: { color: 0x26304d, width: 3 } } });
+    this.questMarkerLabel.anchor.set(0.5);
+    this.questMarker.addChild(markerG, this.questMarkerLabel);
+    this.shellMarker = new Container();
+    const shellG = new Graphics();
+    shellG.circle(0, 0, 12).fill({ color: 0x26304d, alpha: 0.82 });
+    shellG.circle(0, 0, 12).stroke({ color: 0xffe36b, width: 2 });
+    shellG.arc(0, 1, 6, Math.PI, Math.PI * 2).stroke({ color: 0xffe7ae, width: 3 });
+    this.shellMarker.addChild(shellG);
     this.fxCooldown = 0;
     this.bombCooldown = 0;
     this.paused = false;
@@ -47,15 +66,13 @@ export class Game {
   async start() {
     await this.app.init({ resizeTo: window, background: 0x1b1033, antialias: false, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
     const [happyFace, winkFace, surprisedFace, swordArt, blasterArt, palmArt, carArt] = await Promise.all([
-      Assets.load(new URL('../assets/mask-happy.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/mask-wink.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/mask-surprised.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/sword-cartoon.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/blaster-cartoon.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128k', import.meta.url).href).catch(() => null),
-      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128k', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/avatar-sol-sprite-256.png?v=20261128m', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/sword-cartoon.png?v=20261128m', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/blaster-cartoon.png?v=20261128m', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/palm-cartoon-512.png?v=20261128m', import.meta.url).href).catch(() => null),
+      Assets.load(new URL('../assets/car-cartoon-512.png?v=20261128m', import.meta.url).href).catch(() => null),
     ]);
-    this.player.setArt({ faces: { happy: happyFace, wink: winkFace, surprised: surprisedFace }, sword: swordArt, blaster: blasterArt });
+    this.player.setArt({ faces: { happy: happyFace }, sword: swordArt, blaster: blasterArt });
     if (palmArt) this.world.applyPalmTexture(palmArt);
     if (carArt) {
       const sprite = new Sprite(carArt); sprite.anchor.set(0.5); sprite.width = 60; sprite.height = 62;
@@ -63,7 +80,8 @@ export class Game {
     }
     document.body.prepend(this.app.canvas);
     this.entities.sortableChildren = true;
-    this.entities.addChild(...this.world.buildingsG, ...this.world.decor, ...this.residents.map((r) => r.sprite), this.player.sprite, this.carG);
+    this.entities.addChild(...this.world.buildingsG, ...this.world.decor, ...this.residents.map((r) => r.sprite), this.storyGuide.sprite, this.player.sprite, this.carG);
+    if (this.story) this.entities.addChild(this.shellMarker, this.questMarker);
     this.camera.addChild(this.world.ground, this.entities, this.bombs.g, this.fx.g);
     this.lightsLayer.addChild(this.glow);
     this.app.stage.addChild(this.camera, this.night, this.lightsLayer);
@@ -89,7 +107,16 @@ export class Game {
     return nearest;
   }
 
-  greetResident() { return this.closestResident?.greet() ?? null; }
+  get nearStoryGuide() { return Boolean(this.story && this.story.nearGuide(this.player.x, this.player.y)); }
+  interact() {
+    if (this.story && this.nearStoryGuide) {
+      const storyLine = this.story.interact(this.player.x, this.player.y);
+      if (storyLine) return this.storyGuide.greet(storyLine);
+      return null;
+    }
+    return this.closestResident?.greet() ?? null;
+  }
+  greetResident() { return this.interact(); }
 
   toggleCar() {
     if (this.driving) {
@@ -148,13 +175,36 @@ export class Game {
     this.fxCooldown = Math.max(0, this.fxCooldown - dt);
     this.bombCooldown = Math.max(0, this.bombCooldown - dt);
     for (const r of this.remotes.values()) r.update(dt);
-    for (const r of this.residents) r.update(dt);
+    for (const r of this.residents) {
+      r.update(dt);
+      r.setNearby?.(!this.driving && Math.hypot(this.player.x - r.x, this.player.y - r.y) < 3.2);
+    }
+    this.storyGuide.update(dt);
+    this.storyGuide.setNearby(Boolean(this.story && !this.driving && this.nearStoryGuide));
     const v = this.input.vector;
     if (this.driving) {
       this.car.update(dt, clamp(-v.y, -1, 1), clamp(v.x, -1, 1), (x, y) => this.world.isSolid(x, y));
       this.player.x = this.car.x; this.player.y = this.car.y;
     } else this.player.update(dt, v, this.world);
     this.player.sprite.visible = !this.driving;
+
+    if (this.story) {
+      const event = this.story.update(this.player.x, this.player.y);
+      if (event) this.onStory?.(event, this.story.complete);
+      const target = this.story.target;
+      this.questMarker.visible = Boolean(target);
+      this.shellMarker.visible = this.story.stage === 1;
+      if (target) {
+        const marker = toScreen(target.x, target.y);
+        this.questMarker.position.set(marker.x, marker.y - 31 + Math.sin(this.time * Math.PI * 12) * 3);
+        this.questMarker.zIndex = target.y + 2;
+      }
+      if (this.shellMarker.visible) {
+        const shell = toScreen(STORY_SHELL.x, STORY_SHELL.y);
+        this.shellMarker.position.set(shell.x, shell.y - 13 + Math.sin(this.time * Math.PI * 8) * 2);
+        this.shellMarker.zIndex = STORY_SHELL.y + 1;
+      }
+    }
 
     for (const blast of this.bombs.update(dt)) {
       const push = (target, weight) => {
@@ -188,7 +238,7 @@ export class Game {
 
     this.fx.update(dt);
     this.updateDayNight(dt);
-    this.onHud?.({ driving: this.driving, near: this.nearCar, nearPerson: Boolean(this.closestResident), kmh: Math.round(Math.abs(this.car.s) * 12), equipment: this.player.equipment });
+    this.onHud?.({ driving: this.driving, near: this.nearCar, nearPerson: Boolean(this.closestResident), nearStoryGuide: Boolean(this.story && this.nearStoryGuide), kmh: Math.round(Math.abs(this.car.s) * 12), equipment: this.player.equipment, storyActive: Boolean(this.story), storyObjective: this.story?.objective ?? '', storyStage: this.story?.stage ?? 0 });
     this.onTick?.(dt);
   }
 

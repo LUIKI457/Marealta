@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123d50" />
   <meta name="description" content="Maré Alta — uma cidade litorânea brasileira para passear, dirigir e encontrar gente." />
   <title>Maré Alta — cidade aberta, mar por perto</title>
-  <link rel="stylesheet" href="./css/game.css?v=20261128k" />
+  <link rel="stylesheet" href="./css/game.css?v=20261128m" />
   <script type="importmap">
   { "imports": {
       "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.5.0/dist/pixi.min.mjs",
@@ -36,6 +36,10 @@
   <div id="speed" class="speed-pill" hidden></div>
   <div id="hint" class="control-hint"><span id="hint-desktop">WASD mover · E carro · Q item · B bomba · G oi · F fogos · T chat · Esc pausa</span><span id="hint-mobile">Joystick move · item, carro e ações à direita</span></div>
   <div id="world-toast" class="world-toast" role="status" aria-live="polite" hidden></div>
+  <section id="story-panel" class="story-panel" aria-live="polite" hidden>
+    <div class="story-title"><span>MISSÃO DA CIDADE</span><b id="story-step">1/4</b></div>
+    <p id="story-objective"></p>
+  </section>
 
   <section id="chat" aria-label="Chat da cidade" hidden>
     <div class="chat-heading"><span>CHAT DA CIDADE</span><span class="chat-live-dot"></span></div>
@@ -65,6 +69,7 @@
       <p class="entry-lead">Desce pra rua. Pega o carro. Solta o caos.</p>
       <div class="entry-form">
         <button id="btn-visitor" class="primary-button play-now" type="button"><span>▶ &nbsp; JOGAR AGORA</span><b aria-hidden="true">➜</b></button>
+        <button id="btn-story-start" class="secondary-button story-start" type="button"><span>★ &nbsp; COMEÇAR MODO HISTÓRIA</span></button>
         <details class="account-details">
           <summary>Entrar online ou criar conta</summary>
           <div class="account-form">
@@ -99,6 +104,6 @@
     </div>
   </section>
 
-  <script type="module" src="./js/main.js?v=20261128k"></script>
+  <script type="module" src="./js/main.js?v=20261128m"></script>
 </body>
 </html>
