@@ -1,14 +1,15 @@
 import { Application, Container, Graphics } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128c';
-import { Input } from './input.js?v=20261128c';
-import { toScreen } from './iso.js?v=20261128c';
-import { World } from './world.js?v=20261128c';
-import { Player } from './player.js?v=20261128c';
-import { Remote } from './remote.js?v=20261128c';
-import { Vehicle } from './vehicle.js?v=20261128c';
-import { drawCar } from './vehicleView.js?v=20261128c';
-import { Fireworks } from './fx.js?v=20261128c';
-import { createResidents } from './npc.js?v=20261128c';
+import { CONFIG } from './config.js?v=20261128d';
+import { Input } from './input.js?v=20261128d';
+import { toScreen } from './iso.js?v=20261128d';
+import { World } from './world.js?v=20261128d';
+import { Player } from './player.js?v=20261128d';
+import { Remote } from './remote.js?v=20261128d';
+import { Vehicle } from './vehicle.js?v=20261128d';
+import { drawCar } from './vehicleView.js?v=20261128d';
+import { Fireworks } from './fx.js?v=20261128d';
+import { BombField } from './bombs.js?v=20261128d';
+import { createResidents } from './npc.js?v=20261128d';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SPAWN = CONFIG.blockSize * 3 + 0.5;
@@ -26,13 +27,15 @@ export class Game {
     this.input = new Input(document.getElementById('stick'), document.getElementById('knob'));
     this.clockEl = document.getElementById('hud-clock');
     this.player = new Player(SPAWN, SPAWN);
-    this.car = new Vehicle(SPAWN + 2, SPAWN, 0); // carro pessoal: só você o vê estacionado
+    this.car = new Vehicle(SPAWN + 2, SPAWN, -Math.PI / 2); // carro pessoal: só você o vê estacionado
     this.carG = new Graphics();
     this.driving = false;
     this.remotes = new Map();
     this.fx = new Fireworks();
+    this.bombs = new BombField();
     this.residents = createResidents();
     this.fxCooldown = 0;
+    this.bombCooldown = 0;
     this.paused = false;
     this.zoom = 1;
     this.time = 0.35; // fração do dia (0 = meia-noite)
@@ -46,7 +49,7 @@ export class Game {
     document.body.prepend(this.app.canvas);
     this.entities.sortableChildren = true;
     this.entities.addChild(...this.world.buildingsG, ...this.world.decor, ...this.residents.map((r) => r.sprite), this.player.sprite, this.carG);
-    this.camera.addChild(this.world.ground, this.entities, this.fx.g);
+    this.camera.addChild(this.world.ground, this.entities, this.bombs.g, this.fx.g);
     this.lightsLayer.addChild(this.glow);
     this.app.stage.addChild(this.camera, this.night, this.lightsLayer);
     this.app.ticker.add((t) => this.tick(Math.min(t.deltaMS / 1000, 0.05)));
@@ -92,6 +95,12 @@ export class Game {
   }
   remoteFireworks(x, y) { this.fx.burst(x, y); }
 
+  bomb() {
+    if (this.bombCooldown > 0 || !this.bombs.drop(this.player.x, this.player.y)) return false;
+    this.bombCooldown = 2.2;
+    return true;
+  }
+
   state() { return { x: this.player.x, y: this.player.y, a: this.car.a, c: this.driving ? 1 : 0 }; }
 
   upsertRemote(id, name) {
@@ -120,6 +129,7 @@ export class Game {
   tick(dt) {
     if (this.paused) return;
     this.fxCooldown = Math.max(0, this.fxCooldown - dt);
+    this.bombCooldown = Math.max(0, this.bombCooldown - dt);
     for (const r of this.remotes.values()) r.update(dt);
     for (const r of this.residents) r.update(dt);
     const v = this.input.vector;
@@ -129,9 +139,24 @@ export class Game {
     } else this.player.update(dt, v, this.world);
     this.player.sprite.visible = !this.driving;
 
+    for (const blast of this.bombs.update(dt)) {
+      const push = (target, weight) => {
+        const dx = target.x - blast.x, dy = target.y - blast.y, dist = Math.hypot(dx, dy);
+        if (dist >= blast.radius) return;
+        const nxDir = dist < 0.01 ? 0 : dx / dist, nyDir = dist < 0.01 ? -1 : dy / dist;
+        const force = (blast.radius - dist) * 0.34 / weight;
+        const nx = target.x + nxDir * force, ny = target.y + nyDir * force;
+        if (!this.world.isSolid(nx, target.y)) target.x = nx;
+        if (!this.world.isSolid(target.x, ny)) target.y = ny;
+      };
+      push(this.player, 1);
+      push(this.car, 1.8);
+      if (this.driving) { this.player.x = this.car.x; this.player.y = this.car.y; this.car.s += 2.5; }
+    }
+
     const cp = toScreen(this.car.x, this.car.y);
     this.carG.position.set(cp.x, cp.y);
-    this.carG.zIndex = this.car.x + this.car.y;
+    this.carG.zIndex = this.car.y;
     drawCar(this.carG, this.car.a, 0xff7a3d);
 
     // Câmera: segue o jogador e afasta um pouco em alta velocidade.

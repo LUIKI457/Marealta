@@ -1,15 +1,13 @@
-import { CONFIG } from './config.js?v=20261128c';
+import { CONFIG } from './config.js?v=20261128d';
 const { w, h } = CONFIG.tile;
 
-// Mundo (tiles) -> tela isométrica
+// Coordenadas do mapa para tela: visão superior, sem projeção isométrica.
 export function toScreen(wx, wy) {
-  return { x: (wx - wy) * (w / 2), y: (wx + wy) * (h / 2) };
+  return { x: wx * w, y: wy * h };
 }
 
-// Direção na tela (joystick) -> direção no mundo, normalizada
+// Na visão top-down, a direção do joystick já é a direção do mundo.
 export function screenDirToWorld(sx, sy) {
-  const wx = sx * 0.5 + sy;
-  const wy = sy - sx * 0.5;
-  const len = Math.hypot(wx, wy);
-  return len === 0 ? { x: 0, y: 0 } : { x: wx / len, y: wy / len };
+  const len = Math.hypot(sx, sy);
+  return len === 0 ? { x: 0, y: 0 } : { x: sx / len, y: sy / len };
 }

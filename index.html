@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123d50" />
   <meta name="description" content="Maré Alta — uma cidade litorânea brasileira para passear, dirigir e encontrar gente." />
   <title>Maré Alta — cidade aberta, mar por perto</title>
-  <link rel="stylesheet" href="./css/game.css?v=20261128c" />
+  <link rel="stylesheet" href="./css/game.css?v=20261128d" />
   <script type="importmap">
   { "imports": {
       "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.5.0/dist/pixi.min.mjs",
@@ -34,7 +34,7 @@
   </header>
 
   <div id="speed" class="speed-pill" hidden></div>
-  <div id="hint" class="control-hint"><span id="hint-desktop">WASD mover · E carro · G oi · F fogos · T chat · Esc pausa</span><span id="hint-mobile">Joystick move · botões de ação à direita</span></div>
+  <div id="hint" class="control-hint"><span id="hint-desktop">WASD mover · E carro · B bomba · G oi · F fogos · T chat · Esc pausa</span><span id="hint-mobile">Joystick move · botões de ação à direita</span></div>
   <div id="world-toast" class="world-toast" role="status" aria-live="polite" hidden></div>
 
   <section id="chat" aria-label="Chat da cidade" hidden>
@@ -47,6 +47,7 @@
   <nav id="actions" aria-label="Ações do jogo">
     <button class="action-button action-chat" id="btn-chat" type="button" aria-label="Abrir chat" aria-pressed="false" hidden><span>✳</span><small>CHAT</small></button>
     <button class="action-button action-fx" id="btn-fx" type="button" aria-label="Soltar fogos" hidden><span>✦</span><small>FOGOS</small></button>
+    <button class="action-button action-bomb" id="btn-bomb" type="button" aria-label="Soltar bomba cartunesca" hidden><span>💣</span><small>BOMBA</small></button>
     <button class="action-button action-car" id="btn-car" type="button" aria-label="Entrar no carro" hidden><span>🚗</span><small>CARRO</small></button>
     <button class="action-button action-talk" id="btn-talk" type="button" aria-label="Cumprimentar morador" hidden><span>👋</span><small>OI!</small></button>
   </nav>
@@ -91,12 +92,12 @@
       <span class="eyebrow">RESPIRA. O MAR NÃO VAI A LUGAR NENHUM.</span>
       <h2 id="pause-title">Uma pausa na enseada</h2>
       <p>Explore sem pressa. Encontre o carro, siga a orla, cumprimente quem estiver por perto.</p>
-      <div class="pause-controls"><span><kbd>WASD</kbd> andar</span><span><kbd>E</kbd> entrar/sair do carro</span><span><kbd>G</kbd> cumprimentar</span><span><kbd>F</kbd> fogos</span><span><kbd>T</kbd> chat</span></div>
+      <div class="pause-controls"><span><kbd>WASD</kbd> andar</span><span><kbd>E</kbd> entrar/sair do carro</span><span><kbd>B</kbd> bomba de desenho</span><span><kbd>G</kbd> cumprimentar</span><span><kbd>F</kbd> fogos</span><span><kbd>T</kbd> chat</span></div>
       <button id="btn-resume" class="primary-button" type="button"><span>Voltar para a cidade</span><b aria-hidden="true">↗</b></button>
       <small class="pause-foot">No celular, use o joystick e os botões na lateral.</small>
     </div>
   </section>
 
-  <script type="module" src="./js/main.js?v=20261128c"></script>
+  <script type="module" src="./js/main.js?v=20261128d"></script>
 </body>
 </html>

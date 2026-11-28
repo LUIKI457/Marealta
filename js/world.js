@@ -1,8 +1,8 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { CONFIG } from './config.js?v=20261128c';
-import { toScreen } from './iso.js?v=20261128c';
-import { generateMap, LANDMARKS } from './mapgen.js?v=20261128c';
-import { shadeColor } from './colorUtils.js?v=20261128c';
+import { CONFIG } from './config.js?v=20261128d';
+import { toScreen } from './iso.js?v=20261128d';
+import { generateMap, LANDMARKS } from './mapgen.js?v=20261128d';
+import { shadeColor } from './colorUtils.js?v=20261128d';
 
 const PALETTE = [0xff6f91, 0xffc75f, 0x845ec2, 0x00c9a7, 0xf9a826, 0x4cc9f0];
 
@@ -31,70 +31,69 @@ export class World {
   drawGround() {
     const { w, h } = CONFIG.tile;
     const g = new Graphics();
-    const colors = { water: [0x1d6fa5, 0x2380b8], sand: [0xf2d49b, 0xeccb8c], street: [0x3a3550, 0x433d5a], block: [0x58b368, 0x4fa75f] };
-    const diamond = (x, y, col, k = 1) => {
-      const p = toScreen(x, y);
-      g.poly([p.x, p.y + h / 2 * (1 - k), p.x + w / 2 * k, p.y + h / 2, p.x, p.y + h / 2 * (1 + k), p.x - w / 2 * k, p.y + h / 2]).fill(col);
-    };
+    const colors = { water: [0x1686b5, 0x1a92c0], sand: [0xf4d49a, 0xeccb8c], street: [0x4d5664, 0x535d69], block: [0x58b368, 0x4fa75f] };
     for (let y = 0; y < this.size; y++)
       for (let x = 0; x < this.size; x++) {
-        diamond(x, y, colors[this.tiles[y][x]][(x + y) & 1]);
         const p = toScreen(x, y), mark = (x * 37 + y * 71) % 29;
+        g.rect(p.x, p.y, w + 1, h + 1).fill(colors[this.tiles[y][x]][(x + y) & 1]);
         if (this.tiles[y][x] === 'water' && mark < 3) {
-          g.ellipse(p.x + ((x * 11 + y * 7) % 21) - 10, p.y + 15, 8 + mark, 1.15).fill({ color: 0xb5e6d7, alpha: 0.3 });
+          g.roundRect(p.x + ((x * 11 + y * 7) % 25) + 5, p.y + 13 + (mark % 2) * 12, 10 + mark, 2, 1).fill({ color: 0xb5e6d7, alpha: 0.38 });
         } else if (this.tiles[y][x] === 'sand' && mark === 4) {
-          g.ellipse(p.x + ((x + y) % 15) - 7, p.y + 16, 2.4, 1.4).fill({ color: 0xfff0c6, alpha: 0.7 });
+          g.circle(p.x + ((x + y) % 31) + 7, p.y + 12 + (mark % 2) * 13, 1.6).fill({ color: 0xfff0c6, alpha: 0.7 });
         } else if (this.tiles[y][x] === 'block' && mark === 5) {
-          g.circle(p.x + ((x * 3 + y) % 15) - 7, p.y + 16, 1.2).fill({ color: 0xd5ef9a, alpha: 0.48 });
+          g.circle(p.x + ((x * 3 + y) % 31) + 7, p.y + 10 + (mark % 2) * 14, 1.5).fill({ color: 0xd5ef9a, alpha: 0.48 });
         }
-        // Faixa central tracejada nas ruas e calçada clara nas bordas dos quarteirões.
-        if (this.tiles[y][x] === 'street' && ((x % 8 === 0) !== (y % 8 === 0)) && (x + y) % 2 === 0) diamond(x, y, 0xe9d36b, 0.28);
-        if (this.tiles[y][x] === 'block' && (x % 8 === 1 || y % 8 === 1 || x % 8 === 7 || y % 8 === 7)) diamond(x, y, 0xcfcfd8, 0.9);
+        if (this.tiles[y][x] === 'street' && ((x % 8 === 0) !== (y % 8 === 0)) && (x + y) % 2 === 0)
+          g.roundRect(p.x + w * 0.39, p.y + h * 0.42, w * 0.22, h * 0.16, 2).fill({ color: 0xf4d46c, alpha: 0.9 });
+        if (this.tiles[y][x] === 'block' && (x % 8 === 1 || y % 8 === 1 || x % 8 === 7 || y % 8 === 7))
+          g.rect(p.x + 2, p.y + 2, w - 4, h - 4).stroke({ color: 0xd1cfbd, width: 2, alpha: 0.72 });
       }
     this.ground.addChild(g);
   }
 
   // Prédio com janelas acesas/apagadas nas duas fachadas.
   box(b) {
-    const { x0, y0, sz, h: hgt, seed } = b, color = PALETTE[b.ci];
+    const { x0, y0, sz, seed } = b, color = PALETTE[b.ci];
     const g = new Graphics();
-    const top = toScreen(x0, y0), right = toScreen(x0 + sz, y0), bottom = toScreen(x0 + sz, y0 + sz), left = toScreen(x0, y0 + sz);
-    g.poly([left.x, left.y, bottom.x, bottom.y, bottom.x, bottom.y - hgt, left.x, left.y - hgt]).fill(shadeColor(color, 0.75));
-    g.poly([bottom.x, bottom.y, right.x, right.y, right.x, right.y - hgt, bottom.x, bottom.y - hgt]).fill(shadeColor(color, 0.55));
-    g.poly([top.x, top.y - hgt, right.x, right.y - hgt, bottom.x, bottom.y - hgt, left.x, left.y - hgt]).fill(color);
-    g.poly([top.x, top.y - hgt - 6, right.x, right.y - hgt - 6, bottom.x, bottom.y - hgt - 6, left.x, left.y - hgt - 6]).fill(shadeColor(color, 1.12)); // telhado
-    const windows = (P0, P1) => {
-      const rows = Math.floor(hgt / 20) - 1;
-      for (let c = 0; c < sz; c++) for (let r = 0; r < rows; r++) {
-        const u0 = (c + 0.25) / sz, u1 = (c + 0.7) / sz, v0 = 14 + r * 20, v1 = v0 + 11;
-        const B = (u) => ({ x: P0.x + (P1.x - P0.x) * u, y: P0.y + (P1.y - P0.y) * u });
-        const a = B(u0), d = B(u1);
-        g.poly([a.x, a.y - v0, d.x, d.y - v0, d.x, d.y - v1, a.x, a.y - v1]).fill({ color: (c * 7 + r * 13 + seed) % 3 === 0 ? 0x2b2145 : 0xfff3b0, alpha: 0.85 });
-      }
-    };
-    windows(left, bottom); windows(bottom, right);
-    g.zIndex = x0 + sz + y0 + sz;
+    const { w, h } = CONFIG.tile, p = toScreen(x0, y0), size = sz * w;
+    g.roundRect(p.x + 4, p.y + 5, size, size, 12).fill({ color: 0x092d36, alpha: 0.28 });
+    g.roundRect(p.x, p.y, size, size, 11).fill(color);
+    g.roundRect(p.x + 5, p.y + 5, size - 10, size - 10, 8).fill(shadeColor(color, 1.12));
+    g.roundRect(p.x + 9, p.y + 9, size - 18, size - 18, 6).stroke({ color: 0xffffff, width: 2, alpha: 0.4 });
+    // Rooftop doodads: HVAC, piscina ou heliponto conforme a semente do quarteirão.
+    if (seed % 3 === 0) {
+      g.roundRect(p.x + size * 0.23, p.y + size * 0.22, size * 0.23, size * 0.2, 5).fill(0xd9e4df);
+      g.roundRect(p.x + size * 0.57, p.y + size * 0.52, size * 0.22, size * 0.25, 5).fill(0xe7b0aa);
+    } else if (seed % 3 === 1) {
+      g.roundRect(p.x + size * 0.23, p.y + size * 0.23, size * 0.54, size * 0.34, 11).fill(0x55c9cf);
+      g.roundRect(p.x + size * 0.26, p.y + size * 0.26, size * 0.48, size * 0.28, 9).stroke({ color: 0xe4ffff, width: 2, alpha: 0.8 });
+    } else {
+      g.circle(p.x + size / 2, p.y + size / 2, size * 0.18).stroke({ color: 0xfff4d4, width: 3, alpha: 0.8 });
+      g.circle(p.x + size / 2, p.y + size / 2, size * 0.07).fill(0xfff4d4);
+    }
+    g.zIndex = y0 + sz;
     return g;
   }
 
   palm(tx, ty) {
     const g = new Graphics(), p = toScreen(tx + 0.5, ty + 0.5);
-    g.position.set(p.x, p.y + 16);
-    g.ellipse(0, 0, 14, 6).fill({ color: 0x000000, alpha: 0.25 });
-    g.rect(-2.5, -40, 5, 40).fill(0x8a5a2b);
-    for (const [dx, dy, col] of [[-13, -38, 0x2fa84f], [13, -38, 0x2fa84f], [0, -46, 0x3fc863], [-8, -33, 0x3fc863], [8, -33, 0x3fc863]])
-      g.ellipse(dx, dy, 13, 4.5).fill(col);
-    g.zIndex = tx + ty + 1;
+    g.position.set(p.x, p.y);
+    g.ellipse(2, 3, 14, 10).fill({ color: 0x064537, alpha: 0.24 });
+    g.circle(0, 0, 12).fill(0x167b47);
+    for (const [dx, dy, col] of [[-7, -5, 0x35b95c], [7, -5, 0x43ce67], [-6, 6, 0x43ce67], [6, 6, 0x35b95c], [0, 0, 0x71d86c]]) g.ellipse(dx, dy, 7, 4).fill(col);
+    g.circle(0, 0, 2.5).fill(0x8a5a2b);
+    g.zIndex = ty + 0.5;
     return g;
   }
 
   lamp(tx, ty) {
     const g = new Graphics(), p = toScreen(tx + 0.5, ty + 0.5);
-    g.position.set(p.x, p.y + 16);
-    g.rect(-1.5, -42, 3, 42).fill(0x2b2b3a);
-    g.circle(0, -44, 4).fill(0xffe9a8);
-    g.zIndex = tx + ty + 1;
-    this.lights.push({ sx: p.x, sy: p.y + 16 - 44, r: 24, wx: tx, wy: ty });
+    g.position.set(p.x, p.y);
+    g.circle(2, 3, 6).fill({ color: 0x000000, alpha: 0.25 });
+    g.circle(0, 0, 4).fill(0x283344);
+    g.circle(0, -2, 2.4).fill(0xffe9a8);
+    g.zIndex = ty + 0.5;
+    this.lights.push({ sx: p.x, sy: p.y, r: 24, wx: tx, wy: ty });
     return g;
   }
 
@@ -109,23 +108,21 @@ export class World {
     label.y = -20;
     g.addChild(marker, label);
     g.position.set(p.x, p.y - 4);
-    g.zIndex = item.x + item.y + 0.2;
+    g.zIndex = item.y + 0.2;
     return g;
   }
 
-  // Farol listrado: referência visual no fim da avenida.
+  // Farol visto de cima: plataforma listrada e cúpula luminosa.
   lightHouse() {
     const { x, y } = this.lighthouse, g = new Graphics(), p = toScreen(x + 0.5, y + 0.5);
-    g.position.set(p.x, p.y + 16);
-    const H = 150, stripes = 6;
-    for (let i = 0; i < stripes; i++) {
-      const y0 = -(H * i) / stripes, y1 = -(H * (i + 1)) / stripes, w0 = 16 - i * 1.8, w1 = 16 - (i + 1) * 1.8;
-      g.poly([-w0, y0, w0, y0, w1, y1, -w1, y1]).fill(i % 2 ? 0xffffff : 0xe63946);
-    }
-    g.rect(-9, -H - 12, 18, 12).fill(0xffe28a);
-    g.poly([-12, -H - 12, 12, -H - 12, 0, -H - 28]).fill(0x2b2b3a);
-    g.zIndex = x + y + 1;
-    this.lights.push({ sx: p.x, sy: p.y + 16 - H - 6, r: 60, wx: x, wy: y });
+    g.position.set(p.x, p.y);
+    g.circle(2, 3, 15).fill({ color: 0x092d36, alpha: 0.28 });
+    g.circle(0, 0, 14).fill(0xf4eee0);
+    g.circle(0, 0, 10).fill(0xe66760);
+    g.circle(0, 0, 6).fill(0xffe28a);
+    g.circle(0, 0, 3).fill(0xffffff);
+    g.zIndex = y + 0.5;
+    this.lights.push({ sx: p.x, sy: p.y, r: 60, wx: x, wy: y });
     return g;
   }
 }

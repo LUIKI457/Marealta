@@ -1,6 +1,6 @@
 # Maré Alta — cidade litorânea social
 
-Jogo social de exploração em uma cidade tropical brasileira, colorida e isométrica. É um site estático: não precisa de etapa de build. O modo online usa o projeto Supabase já configurado em `js/config.js`.
+Protótipo arcade de uma cidade tropical brasileira, colorida e vista de cima. É um site estático: não precisa de etapa de build. O modo online usa o projeto Supabase já configurado em `js/config.js`.
 
 ## Jogar no GitHub Pages
 
@@ -18,6 +18,7 @@ O convidado não autentica, não carrega os módulos do Supabase/Realtime, não 
 |---|---|---|
 | Andar / dirigir | WASD ou setas | joystick virtual |
 | Entrar ou sair do carro | E | botão contextual perto do carro |
+| Soltar bomba cartunesca | B | botão BOMBA |
 | Cumprimentar um morador próximo | botão de saudação | botão contextual |
 | Soltar fogos | F | botão de fogos |
 | Abrir/fechar chat | T | botão de chat |
@@ -27,13 +28,13 @@ Ao dirigir, W/↑ acelera, S/↓ freia ou dá ré e A/D vira; no celular, o joys
 
 ## Conteúdo e limites
 
-- Cidade com bairros, praia, praça, avenida, farol, letreiros de pontos de interesse, vegetação e detalhes procedurais.
+- Câmera top-down, cidade com bairros, praia, praça, avenida, farol, letreiros de pontos de interesse, vegetação e detalhes procedurais.
 - Quatro moradores locais percorrem rotas fixas e respondem a cumprimentos; não são jogadores online.
 - Carro pessoal com física arcade, colisões e câmera que se afasta em velocidade.
 - O modo autenticado oferece presença, nomes, posição, chat, reconexão e fogos via Supabase Realtime; conta, perfil e posição dependem do projeto Supabase configurado.
 - Multiplayer só existe entre sessões autenticadas conectadas ao mesmo serviço. A sala é única; o carro pessoal só aparece a outros enquanto é dirigido.
 - Posição, chat e fogos são dados enviados pelo cliente, não uma fronteira de segurança contra clientes modificados. Não use esses broadcasts para saldo, inventário ou resultados competitivos.
-- Não há armas nem combate. A interação com moradores é local; qualquer PvP futuro deve ser opcional/consensual.
+- Bomba de desenho animado cria uma onda visual e empurra levemente jogador/carro; sem ferimentos, gore ou combate realista. O efeito é local e não é transmitido a outros jogadores.
 - Não foram adicionados serviços pagos. O serviço Supabase existente continua sujeito ao plano, configuração e cotas da própria conta.
 
 ## Testes e verificação

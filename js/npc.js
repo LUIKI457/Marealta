@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { toScreen } from './iso.js?v=20261128c';
-import { RESIDENT_ROUTES } from './mapgen.js?v=20261128c';
+import { toScreen } from './iso.js?v=20261128d';
+import { RESIDENT_ROUTES } from './mapgen.js?v=20261128d';
 
 // Moradores locais (NPCs), deliberadamente distintos dos jogadores remotos.
 // Rotas fixas em ruas evitam colisões caras e deixam o bairro com movimento.
@@ -17,13 +17,13 @@ export class Resident {
     this.phase = index * 1.7;
     this.sprite = new Container();
     this.body = new Graphics();
-    this.body.ellipse(0, 0, 11, 5).fill({ color: 0x000000, alpha: 0.22 });
-    this.body.roundRect(-6, -22, 12, 19, 4).fill(COLORS[index % COLORS.length]);
-    this.body.circle(0, -28, 7).fill(0xffd9b7);
+    this.body.ellipse(0, 2, 9, 6).fill({ color: 0x071b27, alpha: 0.3 });
+    this.body.circle(0, 0, 8).fill(COLORS[index % COLORS.length]);
+    this.body.circle(0, -1, 4.5).fill(0xffd9b7);
     this.body.circle(-2, -29, 1).fill(0x382a35);
     this.label = new Text({ text: 'Morador', style: { fontSize: 9, fill: 0xfff3dd, stroke: { color: 0x24303a, width: 2 } } });
     this.label.anchor.set(0.5, 1);
-    this.label.y = -37;
+    this.label.y = -13;
     this.bubble = new Container();
     this.bubbleBg = new Graphics();
     this.bubbleBg.roundRect(-78, -15, 156, 27, 9).fill({ color: 0x123d50, alpha: 0.96 });
@@ -31,7 +31,7 @@ export class Resident {
     this.bubbleText = new Text({ text: '', style: { fontSize: 10, fontWeight: '700', fill: 0xfff3d9 } });
     this.bubbleText.anchor.set(0.5);
     this.bubble.addChild(this.bubbleBg, this.bubbleText);
-    this.bubble.y = -61;
+    this.bubble.y = -34;
     this.bubble.visible = false;
     this.sprite.addChild(this.body, this.label, this.bubble);
     this.x = this.y = 0;
@@ -51,7 +51,7 @@ export class Resident {
     this.y = f[1] + (t[1] - f[1]) * this.progress;
     const p = toScreen(this.x, this.y);
     this.sprite.position.set(p.x, p.y + Math.sin((this.phase += dt * 8)) * 1.3);
-    this.sprite.zIndex = this.x + this.y;
+    this.sprite.zIndex = this.y;
   }
   greet() {
     const message = GREETINGS[this.index % GREETINGS.length];

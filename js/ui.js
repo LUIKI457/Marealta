@@ -62,13 +62,15 @@ export function setHud({ driving, near, nearPerson, kmh }) {
   $('speed').textContent = `${kmh} km/h`;
 }
 
-export function bindActions({ onCar, onFx, onTalk, onSendChat }) {
+export function bindActions({ onCar, onFx, onBomb, onTalk, onSendChat }) {
   $('btn-chat').hidden = false;
   $('btn-fx').hidden = false;
+  $('btn-bomb').hidden = false;
   $('chat').hidden = false;
   const press = (id, fn) => $(id).addEventListener('click', fn);
   press('btn-car', onCar);
   press('btn-fx', onFx);
+  press('btn-bomb', onBomb);
   press('btn-talk', onTalk);
   const input = $('chat-input');
   const toggleChat = () => {

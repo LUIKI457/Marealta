@@ -84,6 +84,7 @@ body > canvas { position: fixed; inset: 0; z-index: 0; display: block; }
 .action-button small { color: #c4e0d5; font-size: 7px; font-weight: 800; letter-spacing: .12em; }
 .action-button:hover, .action-button:active { transform: translateY(-2px) scale(1.04); filter: brightness(1.15); }
 .action-fx { border-color: #ffcf8788; background: linear-gradient(145deg, #aa5b4c, #6c4351); }
+.action-bomb { border-color: #ffe978; background: linear-gradient(145deg, #473b72, #9a3e5c); box-shadow: 0 0 20px #fa754c55, inset 0 1px #ffffff66; }
 .action-car { border-color: #8bd5c788; background: linear-gradient(145deg, #286e70, #19535d); }
 .action-talk { border-color: #ffdd9a99; background: linear-gradient(145deg, #a16b45, #785648); }
 .world-toast { position: fixed; z-index: 6; left: 50%; bottom: 28px; max-width: min(420px, calc(100vw - 32px)); transform: translateX(-50%); padding: 11px 16px; border: 1px solid #ffdf9d88; border-radius: 14px; background: #143d4beF; color: #fff2d2; font-size: 12px; font-weight: 700; text-align: center; box-shadow: 0 10px 30px #082d3c66; animation: toast-in .22s ease-out; pointer-events: none; }

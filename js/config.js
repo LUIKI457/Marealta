@@ -1,5 +1,5 @@
 export const CONFIG = {
-  tile: { w: 64, h: 32 },
+  tile: { w: 48, h: 48 },
   mapSize: 48,
   blockSize: 8,
   playerSpeed: 4.5,
